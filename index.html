@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>GTOドリル卓</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+<style>
+/* Layout: a single card-room console. Felt table on the left, a coach's notebook on the right, the hand log underneath. One deliberate dark world. */
+:root{
+  color-scheme: dark;
+  --room:#0b1211;
+  --panel:#121b1a;
+  --panel-2:#17221f;
+  --line:#253430;
+  --ink:#e8eee9;
+  --muted:#93a7a0;
+  --felt:#0f5a4f;
+  --felt-deep:#083a33;
+  --rail:#2e1f15;
+  --rail-edge:#5a3d27;
+  --brass:#e0a63e;
+  --brass-ink:#1d1405;
+  --mint:#4fb9a2;
+  --slate:#6f93b0;
+  --fold:#3a4845;
+  --g-best:#4cc38a;
+  --g-good:#a7d468;
+  --g-inacc:#e8b44a;
+  --g-miss:#e5674f;
+  --suit-s:#1b2422;
+  --suit-h:#c8352b;
+  --suit-d:#2d6fc0;
+  --suit-c:#2b8a4e;
+  --card:#f7f4ec;
+  --f-display:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-body:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+html,body{height:auto}
+body{background:var(--room);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6}
+.app{max-width:1280px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.brand h1{font-family:var(--f-display);font-weight:900;font-size:26px;letter-spacing:.02em;margin:0;line-height:1.2;text-wrap:balance}
+.brand h1 span{color:var(--brass)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.stats{display:flex;flex-wrap:wrap;gap:6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:76px}
+.stat b{display:block;font-family:var(--f-mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat small{font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.stat .pos{color:var(--g-best)} .stat .neg{color:var(--g-miss)}
+.reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+.reset:hover{color:var(--ink)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.tablecol{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* table */
+.table{position:relative;width:100%;aspect-ratio:16/10.4;max-width:100%}
+.felt{position:absolute;inset:13% 8% 15%;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,#167566 0%,var(--felt) 45%,var(--felt-deep) 100%);box-shadow:0 0 0 12px var(--rail),0 0 0 14px var(--rail-edge),0 18px 40px rgba(0,0,0,.55),inset 0 0 70px rgba(0,0,0,.45)}
+.felt::after{content:"";position:absolute;inset:7%;border-radius:999px;border:1px solid rgba(255,255,255,.07)}
+.center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2}
+.board{display:flex;gap:6px}
+.slot{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:6px;border:1px dashed rgba(255,255,255,.14)}
+.pot{font-family:var(--f-mono);font-size:13px;background:rgba(0,0,0,.35);padding:2px 12px;border-radius:999px;color:#f3e3c0;font-variant-numeric:tabular-nums}
+.street-tag{font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+.table{--cw:46px;--hcw:52px}
+
+.seat{position:absolute;transform:translate(-50%,-50%);width:130px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:3;transition:opacity .2s}
+.seat.folded{opacity:.42}
+.s0{left:50%;top:89%}.s1{left:9%;top:70%}.s2{left:13%;top:16%}.s3{left:50%;top:6%}.s4{left:87%;top:16%}.s5{left:91%;top:70%}
+.seat-cards{display:flex;gap:3px;min-height:calc(var(--cw)*1.4)}
+.hero .seat-cards{min-height:calc(var(--hcw)*1.4)}
+.plate{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px;width:100%;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.seat.active .plate{border-color:var(--brass);box-shadow:0 0 0 2px rgba(224,166,62,.35),0 4px 12px rgba(0,0,0,.35)}
+.seat.winner .plate{border-color:var(--g-best)}
+.plate .nm{font-size:12px;font-weight:700;display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap}
+.poschip{font-family:var(--f-mono);font-size:10px;font-weight:600;padding:0 5px;border-radius:4px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+.hero .poschip{color:var(--brass);border-color:rgba(224,166,62,.45)}
+.plate .stk{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lastact{font-size:11px;padding:0 8px;border-radius:999px;background:rgba(0,0,0,.45);color:#f1e6cf;white-space:nowrap;min-height:18px}
+.lastact:empty{background:none}
+.dealer{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;background:#f5f1e6;color:#222;font:700 11px/20px var(--f-mono);text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.won{font-family:var(--f-mono);font-size:12px;color:var(--g-best);font-weight:600}
+
+.bet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;z-index:2;font-family:var(--f-mono);font-size:12px;color:#f6ead0;font-variant-numeric:tabular-nums}
+.bet i{width:14px;height:14px;border-radius:50%;background:var(--brass);box-shadow:inset 0 0 0 3px #f3d48a,0 1px 2px rgba(0,0,0,.5)}
+.b0{left:50%;top:69%}.b1{left:24%;top:62%}.b2{left:27%;top:32%}.b3{left:50%;top:25%}.b4{left:73%;top:32%}.b5{left:76%;top:62%}
+
+/* cards: four-colour deck */
+.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:6px;background:var(--card);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.45);font-family:var(--f-mono);font-weight:600;user-select:none}
+.card b{font-size:calc(var(--cw)*.42)}
+.card i{font-style:normal;font-size:calc(var(--cw)*.38);margin-top:2px}
+.hero .card{width:var(--hcw);height:calc(var(--hcw)*1.4)}
+.hero .card b{font-size:calc(var(--hcw)*.42)}.hero .card i{font-size:calc(var(--hcw)*.38)}
+.c-s{color:var(--suit-s)}.c-h{color:var(--suit-h)}.c-d{color:var(--suit-d)}.c-c{color:var(--suit-c)}
+.card.back{background:repeating-linear-gradient(45deg,#7a2f25 0 4px,#8e3a2e 4px 8px);border:2px solid #f2ebdc}
+.card.dim{opacity:.55}
+.card.mini{--cw:22px;width:22px;height:30px;border-radius:4px;box-shadow:none;vertical-align:middle}
+.card.mini b{font-size:11px}.card.mini i{font-size:10px;margin-top:0}
+
+@media (max-width:640px){
+  .table{aspect-ratio:3/3.9;--cw:30px;--hcw:40px}
+  .felt{inset:14% 12% 16%}
+  .seat{width:86px}
+  .plate{padding:3px 4px}
+  .plate .nm{font-size:11px;gap:4px}
+  .s0{top:88%}.s1{left:11%;top:64%}.s2{left:11%;top:27%}.s3{left:50%;top:7%}.s4{left:89%;top:27%}.s5{left:89%;top:64%}
+  .b0{top:71%}.b1{left:28%;top:60%}.b2{left:28%;top:36%}.b3{top:23%}.b4{left:72%;top:36%}.b5{left:72%;top:60%}
+  .board{gap:3px}
+}
+
+/* action bar */
+.actionbar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:88px}
+.situ{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.situ b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:9px;padding:9px 16px;cursor:pointer;border:1px solid transparent;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.btn small{font-family:var(--f-mono);font-weight:500;opacity:.85;margin-left:4px}
+.btn-fold{background:var(--fold);color:var(--ink)}
+.btn-call{background:var(--mint);color:#06231d}
+.btn-check{background:var(--slate);color:#0b1722}
+.btn-raise{background:transparent;border-color:var(--brass);color:var(--brass)}
+.btn-next{background:var(--brass);color:var(--brass-ink)}
+.kbd{font-family:var(--f-mono);font-size:10px;opacity:.6;margin-left:6px}
+.thinking{color:var(--muted);font-size:13px}
+.result{font-size:13.5px}
+.result b{color:var(--brass)}
+
+.settings{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--muted)}
+.settings label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.settings select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.settings input{accent-color:var(--brass)}
+
+/* coach */
+.coach{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.coach h2{font-family:var(--f-display);font-size:16px;margin:0;letter-spacing:.04em}
+.coach-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.coach-head span{font-size:11px;color:var(--muted)}
+.verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grade{font-family:var(--f-display);font-weight:900;font-size:15px;padding:3px 12px;border-radius:999px;color:#0c1412}
+.grade.best{background:var(--g-best)}.grade.good{background:var(--g-good)}.grade.inacc{background:var(--g-inacc)}.grade.miss{background:var(--g-miss)}.grade.hint{background:var(--slate)}
+.verdict .you{font-size:13px}
+.verdict .score{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-left:auto}
+.ctx{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ctx .cards{display:inline-flex;gap:2px}
+.label{font-size:10.5px;letter-spacing:.12em;color:var(--muted);margin:0 0 6px;font-weight:700}
+.mix{display:flex;height:30px;border-radius:7px;overflow:hidden;background:var(--panel-2)}
+.mix div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.mx-fold{background:var(--fold);color:var(--ink)}.mx-check{background:var(--slate);color:#0b1722}.mx-call{background:var(--mint);color:#06231d}.mx-raise{background:var(--brass);color:var(--brass-ink)}
+.mixlegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px}
+.mixlegend span{display:flex;align-items:center;gap:5px}
+.mixlegend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.mixlegend b{font-family:var(--f-mono);font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.metric{background:var(--panel-2);border-radius:8px;padding:7px 9px;min-width:0}
+.metric small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.metric b{font-family:var(--f-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.metric em{font-style:normal;font-size:10.5px;color:var(--muted);display:block;line-height:1.3}
+.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.notes li::marker{color:var(--brass)}
+.sizenote{font-size:12.5px;background:rgba(224,166,62,.1);border:1px solid rgba(224,166,62,.3);border-radius:8px;padding:6px 10px}
+.empty{color:var(--muted);font-size:13px}
+
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;max-width:360px;background:var(--room);border:1px solid var(--line)}
+.grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:8.5px;color:rgba(255,255,255,.82);letter-spacing:-.04em;min-width:0}
+.grid div.me{outline:2px solid #fff;outline-offset:-2px;z-index:1;color:#fff;font-weight:600}
+.gridlegend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.gridlegend i{width:9px;height:9px;display:inline-block;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+.declist{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{font:inherit;font-size:11.5px;border-radius:999px;padding:3px 10px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.dchip.sel{border-color:var(--brass)}
+.dchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn-go{background:var(--brass);color:var(--brass-ink)}
+.pausemsg{font-size:13px;color:var(--muted)}
+.situation{background:var(--panel-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.seatrows{display:grid;grid-template-columns:auto auto 1fr auto;gap:2px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.seatrows .h{color:var(--brass);font-weight:700}
+.seatrows .out{opacity:.4}
+.seatrows span:nth-child(4n){font-family:var(--f-mono);text-align:right}
+.situation details summary{cursor:pointer;font-size:12px;color:var(--muted)}
+.situation .slog{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:1px;margin-top:6px;max-height:180px;overflow:auto}
+.situation .slog .st{color:var(--brass)}.situation .slog .me{color:var(--ink)}
+.hist{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.hist h2{font-family:var(--f-display);font-size:15px;margin:0}
+.filt{display:flex;gap:4px}
+.filt button{font:inherit;font-size:11.5px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.filt button.on{border-color:var(--brass);color:var(--brass)}
+.histlist{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding-right:4px}
+.hgroup{display:flex;flex-direction:column;gap:5px}
+.hgroup .hh{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hgroup .hh b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
+[hidden]{display:none!important}
+.setup,.summary{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.setup h2,.summary h2{font-family:var(--f-display);font-size:21px;margin:0 0 4px;letter-spacing:.02em}
+.summary h3{font-family:var(--f-display);font-size:14px;margin:0 0 8px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+legend{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;cursor:pointer}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);font-weight:700;font-size:13.5px;color:var(--muted);transition:color .15s,border-color .15s}
+.chip input:checked+span{border-color:var(--brass);color:var(--brass);background:rgba(224,166,62,.1)}
+.chip input:focus-visible+span{outline:2px solid var(--brass);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.presets button{font:inherit;font-size:12px;background:none;border:1px dashed var(--line);color:var(--muted);border-radius:6px;padding:2px 9px;cursor:pointer}
+.presets button:hover{color:var(--ink);border-color:var(--muted)}
+.hint2{font-size:12px;color:var(--muted);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.opts select{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.opts input{accent-color:var(--brass)}
+.startrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn-lg{font-size:16px;padding:12px 30px}
+.btn-ghost{background:none;border-color:var(--line);color:var(--ink)}
+.err{color:var(--g-miss);font-size:12.5px}
+.playview{display:flex;flex-direction:column;gap:12px;min-width:0}
+.endbtn{margin-left:auto;font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;cursor:pointer}
+.endbtn:hover{color:var(--ink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bigstat{background:var(--panel-2);border-radius:12px;padding:14px 16px;min-width:0}
+.bigstat small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:700}
+.bigstat b{font-family:var(--f-mono);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25}
+.bigstat em{font-style:normal;color:var(--muted);font-size:12px;display:block}
+.bigstat.lead b{color:var(--brass)}
+.verdict-line{font-size:14px;margin:0}
+.gbar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--panel-2)}
+.gbar div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;color:#0c1412;min-width:0;overflow:hidden;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:11px;color:var(--muted);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.worst{display:flex;flex-direction:column;gap:6px}
+.worst button{font:inherit;font-size:12.5px;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;cursor:pointer}
+.worst button:hover{border-color:var(--brass)}
+.worst button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.worst button .ev{margin-left:auto;font-family:var(--f-mono);color:var(--g-miss)}
+.evtag{font-family:var(--f-mono);font-size:12px;color:var(--g-miss)}
+.history{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.history h2{font-family:var(--f-display);font-size:14px;margin:0 0 8px}
+.log{font-family:var(--f-mono);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto}
+.log .st{color:var(--brass);margin-top:4px}
+.log .me{color:var(--ink)}
+.guide{font-size:12.5px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>GTO<span>ドリル卓</span></h1>
+      <p>6-max ノーリミット・ホールデム ／ 毎ハンド100bb・ポジションはランダム ／ 1ハンドごとの状況判断をGTO近似で採点</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <main class="layout">
+    <section class="tablecol">
+      <div class="setup" id="setupView">
+        <div>
+          <h2>練習の設定</h2>
+          <p class="hint2">場面・ポジション・ゲーム数を選んでスタートします。1ゲーム＝選んだ場面であなたが1回以上判断したハンドです。その場面までたどり着かなかったハンドは自動でスキップします。</p>
+        </div>
+        <fieldset><legend>練習する場面</legend>
+          <div class="chips" id="setStreets">
+            <label class="chip"><input type="checkbox" value="0"><span>プリフロップ</span></label>
+            <label class="chip"><input type="checkbox" value="1"><span>フロップ</span></label>
+            <label class="chip"><input type="checkbox" value="2"><span>ターン</span></label>
+            <label class="chip"><input type="checkbox" value="3"><span>リバー</span></label>
+          </div>
+          <div class="presets">まとめて選ぶ：<button type="button" data-s="1000">プリフロップのみ</button><button type="button" data-s="0111">フロップ以降</button><button type="button" data-s="1111">すべて</button></div>
+          <p class="hint2">選ばなかった場面では、あなたの分もGTO戦略で自動プレイします（採点はしません）。</p>
+        </fieldset>
+        <fieldset><legend>ポジション（毎ハンドこの中からランダム）</legend>
+          <div class="chips" id="setPos">
+            <label class="chip"><input type="checkbox" value="UTG"><span>UTG</span></label>
+            <label class="chip"><input type="checkbox" value="HJ"><span>HJ</span></label>
+            <label class="chip"><input type="checkbox" value="CO"><span>CO</span></label>
+            <label class="chip"><input type="checkbox" value="BTN"><span>BTN</span></label>
+            <label class="chip"><input type="checkbox" value="SB"><span>SB</span></label>
+            <label class="chip"><input type="checkbox" value="BB"><span>BB</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>ゲーム数</legend>
+          <div class="chips" id="setGames">
+            <label class="chip"><input type="radio" name="games" value="50"><span>50</span></label>
+            <label class="chip"><input type="radio" name="games" value="100"><span>100</span></label>
+            <label class="chip"><input type="radio" name="games" value="150"><span>150</span></label>
+            <label class="chip"><input type="radio" name="games" value="200"><span>200</span></label>
+            <label class="chip"><input type="radio" name="games" value="300"><span>300</span></label>
+            <label class="chip"><input type="radio" name="games" value="500"><span>500</span></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>オプション</legend>
+          <div class="opts">
+            <label><input type="checkbox" id="setHint"> 行動前にヒントを表示</label>
+            <label><input type="checkbox" id="setReveal"> 相手のハンドを公開</label>
+            <label>相手の速度 <select id="setSpeed"><option value="fast">速い</option><option value="normal">普通</option><option value="slow">ゆっくり</option></select></label>
+          </div>
+        </fieldset>
+        <div class="startrow"><button class="btn btn-go btn-lg" id="startBtn">スタート ▶</button><span class="err" id="setupErr"></span></div>
+      </div>
+
+      <div class="playview" id="playView" hidden>
+        <div class="table" id="table"></div>
+        <div class="actionbar" id="actions"></div>
+        <div class="settings">
+          <label><input type="checkbox" id="optHint"> 行動前にヒントを表示</label>
+          <label><input type="checkbox" id="optReveal"> 相手のハンドを公開</label>
+          <label>相手の速度
+            <select id="optSpeed"><option value="fast">速い</option><option value="normal">普通</option><option value="slow">ゆっくり</option></select>
+          </label>
+          <button class="endbtn" id="endBtn">セッションを終了</button>
+        </div>
+      </div>
+
+      <div class="summary" id="summaryView" hidden></div>
+    </section>
+
+    <div class="side">
+      <aside class="coach" id="coach">
+        <div class="coach-head"><h2>コーチ</h2><span id="coachSub"></span></div>
+        <div id="coachBody"></div>
+      </aside>
+      <section class="hist">
+        <div class="coach-head"><h2>判断の履歴</h2><div class="filt" id="histFilt"><button data-f="all" class="on">すべて</button><button data-f="bad">要復習のみ</button></div></div>
+        <div class="histlist" id="histList"></div>
+      </section>
+    </div>
+  </main>
+
+  <section class="history">
+    <h2>ハンド履歴</h2>
+    <div class="log" id="log"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ================= cards & evaluator ================= */
+const RANKS='23456789TJQKA', SUITCH='shdc', SUITSYM=['♠','♥','♦','♣'];
+const RI={}; for(let i=0;i<13;i++) RI[RANKS[i]]=i;
+const COMBOS=[]; const CIDX=new Int16Array(52*52).fill(-1);
+for(let a=0;a<52;a++) for(let b=a+1;b<52;b++){CIDX[a*52+b]=CIDX[b*52+a]=COMBOS.length;COMBOS.push([a,b]);}
+const NC=COMBOS.length;
+function clsOf(a,b){const ra=a>>2,rb=b>>2,hi=Math.max(ra,rb),lo=Math.min(ra,rb);if(hi===lo)return RANKS[hi]+RANKS[lo];return RANKS[hi]+RANKS[lo]+((a&3)===(b&3)?'s':'o');}
+const COMBO_CLS=COMBOS.map(([a,b])=>clsOf(a,b));
+const nCombosOf=c=>c.length===2?6:(c[2]==='s'?4:12);
+const ALL_CLS=[];for(let i=0;i<13;i++)for(let j=0;j<13;j++)ALL_CLS.push(gridCls(i,j));
+function gridCls(i,j){const ri=12-i,rj=12-j;if(i===j)return RANKS[ri]+RANKS[ri];if(i<j)return RANKS[ri]+RANKS[rj]+'s';return RANKS[rj]+RANKS[ri]+'o';}
+
+function straightHigh(m){for(let h=12;h>=4;h--){const w=0x1F<<(h-4);if((m&w)===w)return h;}if((m&0x100F)===0x100F)return 3;return -1;}
+function evalCards(cs){
+  const cnt=new Int8Array(13),sm=[0,0,0,0],sc=[0,0,0,0];let m=0;
+  for(let i=0;i<cs.length;i++){const c=cs[i],r=c>>2,s=c&3;cnt[r]++;sm[s]|=1<<r;sc[s]++;m|=1<<r;}
+  let fs=-1;for(let s=0;s<4;s++)if(sc[s]>=5)fs=s;
+  if(fs>=0){const sh=straightHigh(sm[fs]);if(sh>=0)return(8<<20)|sh;}
+  let quad=-1;const trips=[],pairs=[];
+  for(let r=12;r>=0;r--){if(cnt[r]===4)quad=r;else if(cnt[r]===3)trips.push(r);else if(cnt[r]===2)pairs.push(r);}
+  const kick=(ex,n)=>{let v=0,k=0;for(let r=12;r>=0&&k<n;r--)if(cnt[r]>0&&ex.indexOf(r)<0){v=(v<<4)|r;k++;}return v;};
+  if(quad>=0)return(7<<20)|(quad<<4)|kick([quad],1);
+  if(trips.length&&(trips.length>1||pairs.length)){const t=trips[0];const p=Math.max(trips.length>1?trips[1]:-1,pairs.length?pairs[0]:-1);return(6<<20)|(t<<4)|p;}
+  if(fs>=0){let v=0,n=0;for(let r=12;r>=0&&n<5;r--)if(sm[fs]>>r&1){v=(v<<4)|r;n++;}return(5<<20)|v;}
+  const sh=straightHigh(m);if(sh>=0)return(4<<20)|sh;
+  if(trips.length){const t=trips[0];return(3<<20)|(t<<8)|kick([t],2);}
+  if(pairs.length>=2){const a=pairs[0],b=pairs[1];return(2<<20)|(a<<8)|(b<<4)|kick([a,b],1);}
+  if(pairs.length===1){const a=pairs[0];return(1<<20)|(a<<12)|kick([a],3);}
+  return kick([],5);
+}
+function drawScoreOf(a,b,board,cat){
+  if(cat>=4||board.length>=5)return 0;
+  const sc=[0,0,0,0],bsc=[0,0,0,0];let bm=0;
+  for(const c of board){bsc[c&3]++;sc[c&3]++;bm|=1<<(c>>2);}
+  sc[a&3]++;sc[b&3]++;
+  let fd=false;for(let s=0;s<4;s++)if(sc[s]===4&&bsc[s]<4)fd=true;
+  const m=bm|(1<<(a>>2))|(1<<(b>>2));let outs=0;
+  for(let r=0;r<13;r++){if(m>>r&1)continue;if(straightHigh(m|1<<r)>=0&&straightHigh(bm|1<<r)<0)outs++;}
+  return(fd?1:0)+(outs>=2?1:outs===1?0.5:0);
+}
+const SCACHE=new Map();
+function getStrengths(board){
+  const key=board.join(',');if(SCACHE.has(key))return SCACHE.get(key);
+  const used=new Uint8Array(52);board.forEach(c=>used[c]=1);
+  const vals=new Float64Array(NC),valid=[];
+  for(let k=0;k<NC;k++){const[a,b]=COMBOS[k];if(used[a]||used[b])continue;vals[k]=evalCards([a,b,...board]);valid.push(k);}
+  valid.sort((x,y)=>vals[x]-vals[y]);
+  const p=new Float32Array(NC).fill(-1),draw=new Float32Array(NC);const N=valid.length;
+  for(let s=0;s<N;){let e=s;while(e+1<N&&vals[valid[e+1]]===vals[valid[s]])e++;const pc=((s+e)/2)/(N-1);for(let t=s;t<=e;t++)p[valid[t]]=pc;s=e+1;}
+  if(board.length<5)for(const k of valid){const[a,b]=COMBOS[k];draw[k]=drawScoreOf(a,b,board,vals[k]>>20);}
+  const res={p,draw,blen:board.length};
+  if(SCACHE.size>40)SCACHE.clear();SCACHE.set(key,res);return res;
+}
+const effS=(S,k)=>Math.min(1,S.p[k]+(S.blen<5?0.13*S.draw[k]:0));
+
+/* ================= preflop charts (100bb 6-max approximation) ================= */
+function addNS(set,k,s){if(s)set.add(k+s);else{set.add(k+'s');set.add(k+'o');}}
+function parseRange(str){
+  const set=new Set();if(!str)return set;
+  for(let t of str.split(',')){t=t.trim();if(!t)continue;let m;
+    if((m=t.match(/^([2-9TJQKA])\1\+$/))){for(let r=RI[m[1]];r<13;r++)set.add(RANKS[r]+RANKS[r]);}
+    else if((m=t.match(/^([2-9TJQKA])\1-([2-9TJQKA])\2$/))){const a=RI[m[1]],b=RI[m[2]];for(let r=Math.min(a,b);r<=Math.max(a,b);r++)set.add(RANKS[r]+RANKS[r]);}
+    else if((m=t.match(/^([2-9TJQKA])\1$/))){set.add(t);}
+    else if((m=t.match(/^([2-9TJQKA])([2-9TJQKA])([so]?)\+$/))){const h=RI[m[1]],l=RI[m[2]];for(let r=l;r<h;r++)addNS(set,RANKS[h]+RANKS[r],m[3]);}
+    else if((m=t.match(/^([2-9TJQKA])([2-9TJQKA])([so]?)-([2-9TJQKA])([2-9TJQKA])([so]?)$/))){const h=RI[m[1]],a=RI[m[2]],b=RI[m[5]];for(let r=Math.min(a,b);r<=Math.max(a,b);r++)addNS(set,RANKS[h]+RANKS[r],m[3]);}
+    else if((m=t.match(/^([2-9TJQKA])([2-9TJQKA])([so]?)$/))){addNS(set,m[1]+m[2],m[3]);}
+  }
+  return set;
+}
+const CH_SRC={
+  RFI_UTG:{r:"22+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,87s,76s,ATo+,KJo+,QJo",rm:"K8s,T8s,65s,A9o,KTo"},
+  RFI_HJ:{r:"22+,A2s+,K7s+,Q9s+,J9s+,T8s+,97s+,87s,76s,65s,A9o+,KTo+,QTo+,JTo",rm:"K6s,Q8s,86s,54s,A8o"},
+  RFI_CO:{r:"22+,A2s+,K4s+,Q7s+,J7s+,T7s+,96s+,86s,75s+,65s,54s,A7o+,A5o,K9o+,Q9o+,J9o+,T9o",rm:"K3s,Q6s,85s,64s,A6o,A4o,98o"},
+  RFI_BTN:{r:"22+,A2s+,K2s+,Q3s+,J5s+,T6s+,96s+,85s+,74s+,64s+,53s+,43s,A2o+,K8o+,Q9o+,J9o+,T8o+,98o,87o",rm:"Q2s,J4s,95s,63s,K7o,K6o,Q8o,J8o,97o,76o"},
+  RFI_SB:{r:"22+,A2s+,K2s+,Q5s+,J7s+,T7s+,96s+,86s+,75s+,64s+,54s,A2o+,K9o+,Q9o+,J9o+,T9o",rm:"Q4s,J6s,85s,53s,K8o,98o"},
+  IP_vs_EP:{r:"QQ+,AKs,AKo",rm:"JJ,AQs,A5s,A4s,KQs",c:"22-JJ,ATs-AQs,KTs+,QTs+,JTs,T9s,98s,AQo",cm:"87s,AJo,KQo"},
+  IP_vs_LP:{r:"TT+,AQs+,AKo,A5s,A4s",rm:"99,AJs,KQs,K9s,QJs,A3s,76s,AQo",c:"22-99,A9s-AJs,KTs+,QTs+,J9s+,T9s,98s,87s,AJo+,KQo",cm:"65s,ATo,KJo"},
+  SB_vs_EP:{r:"QQ+,AKs,AKo,AQs",rm:"JJ,TT,AJs,KQs,A5s,A4s",cm:"99,88,77"},
+  SB_vs_LP:{r:"TT+,AJs+,KQs,AQo+,A5s,A4s",rm:"99,88,ATs,KJs,QJs,JTs,A3s,KQo,AJo",cm:"77,66"},
+  BB_vs_EP:{r:"QQ+,AKs,AKo",rm:"JJ,AQs,A5s",c:"22-JJ,A2s-AQs,K8s+,Q9s+,J9s+,T8s+,97s+,86s+,76s,65s,54s,ATo+,KJo+,QJo",cm:"K7s,KTo,QTo,JTo"},
+  BB_vs_LP:{r:"TT+,AJs+,AQo+,KQs,A5s,A4s",rm:"99,ATs,KJs,QJs,A3s,65s,54s,AJo,KQo",c:"22+,A2s+,K2s+,Q5s+,J7s+,T7s+,96s+,85s+,75s+,64s+,53s+,43s,A7o+,A5o,K9o+,Q9o+,J9o+,T8o+,98o,87o",cm:"Q4s,J6s,A6o,A4o,A3o,K8o,Q8o,76o"},
+  BB_vs_SB:{r:"TT+,ATs+,KJs+,AJo+,KQo,A5s,A4s",rm:"99,88,A9s,KTs,K9s,QJs,QTs,JTs,T9s,ATo,KJo",c:"22+,A2s+,K2s+,Q2s+,J5s+,T6s+,95s+,85s+,74s+,63s+,53s+,43s,A2o+,K5o+,Q8o+,J8o+,T8o+,97o+,87o,76o",cm:"J4s,K4o,Q7o,65o"},
+  BB_vs_limp:{r:"88+,ATs+,KJs+,QJs,AJo+,KQo",rm:"77,A9s,KTs,QTs,JTs,T9s,ATo,KJo,A5s,A4s"},
+  vs3bet_IP:{r:"QQ+,AKs,AKo",rm:"JJ,A5s,A4s",c:"22-JJ,ATs-AQs,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,AQo,AJo,KQo",cm:"A9s,K9s,54s"},
+  vs3bet_OOP:{r:"QQ+,AKs,AKo",rm:"JJ,A5s",c:"66-JJ,AJs-AQs,KJs+,QJs,JTs,T9s,AQo",cm:"55,44,ATs,KTs,98s"},
+  cold_vs_3bet:{r:"KK+,AKs",rm:"QQ,AKo,A5s",c:"QQ,JJ,TT,AQs,AKo",cm:"99,AJs,KQs"},
+  vs4bet:{r:"KK+,AKs",rm:"QQ,AKo",c:"QQ,JJ,AKo,AQs",cm:"TT,A5s"},
+  cold_vs_4bet:{r:"AA,KK",cm:"AKs"},
+  vs5bet:{c:"QQ+,AKs,AKo",cm:"JJ,TT,AQs"}
+};
+const CH={};for(const k in CH_SRC){const s=CH_SRC[k];CH[k]={key:k,r:parseRange(s.r),rm:parseRange(s.rm),c:parseRange(s.c),cm:parseRange(s.cm)};}
+function chartFreq(ch,cls){
+  if(ch.r.has(cls))return{raise:1,call:0,fold:0};
+  if(ch.rm.has(cls))return ch.c.has(cls)?{raise:.5,call:.5,fold:0}:{raise:.5,call:0,fold:.5};
+  if(ch.c.has(cls))return{raise:0,call:1,fold:0};
+  if(ch.cm.has(cls))return{raise:0,call:.5,fold:.5};
+  return{raise:0,call:0,fold:1};
+}
+function spotFreq(spot,cls){
+  const f=chartFreq(spot.chart,cls);
+  if(spot.multi&&f.call>0&&!(cls.length===2||cls[2]==='s')){f.fold+=f.call*0.6;f.call*=0.4;}
+  return f;
+}
+function spotMix(spot){let r=0,c=0;for(const cls of ALL_CLS){const f=spotFreq(spot,cls),n=nCombosOf(cls);r+=f.raise*n;c+=f.call*n;}return{r:r/NC,c:c/NC};}
+
+/* ================= game state ================= */
+const POS=['BTN','SB','BB','UTG','HJ','CO'];
+const PF_ORDER={SB:0,BB:1,UTG:2,HJ:3,CO:4,BTN:5};
+const NAMES=['あなた','Kaito','Mio','Ren','Hana','Sora'];
+const SPEED={fast:260,normal:700,slow:1200};
+const r1=x=>Math.round(x*10)/10;
+const fmt=x=>{const v=r1(x);return(Number.isInteger(v)?v.toString():v.toFixed(1));};
+const pctS=x=>Math.round(x*100)+'%';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+let G=null,timer=null,selectedDec=-1;
+const settings={hint:false,reveal:false,speed:'normal',streets:[true,true,true,true],positions:['UTG','HJ','CO','BTN','SB','BB'],games:50};
+let SES=null;
+try{const s=JSON.parse(localStorage.getItem('gto-drill-settings')||'null');if(s){delete s.pos;Object.assign(settings,s);}}catch(e){}
+if(!Array.isArray(settings.streets)||settings.streets.length!==4)settings.streets=[true,true,true,true];
+if(!Array.isArray(settings.positions)||!settings.positions.length)settings.positions=POS.slice();
+let HISTORY=[],histSeq=0,histFilter='all',selectedId=null;
+try{const h=JSON.parse(localStorage.getItem('gto-drill-history')||'null');if(Array.isArray(h)){HISTORY=h;histSeq=h.reduce((m,x)=>Math.max(m,x.id||0),0);}}catch(e){}
+function save(){try{localStorage.setItem('gto-drill-settings',JSON.stringify(settings));}catch(e){}}
+function saveHistory(){try{localStorage.setItem('gto-drill-history',JSON.stringify(HISTORY.slice(0,300)));}catch(e){}}
+
+const posOf=i=>POS[(i-G.button+6)%6];
+const P=()=>G.players;
+const potTotal=()=>P().reduce((s,p)=>s+p.contrib,0);
+const countIn=()=>P().filter(p=>p.inHand).length;
+function needsAct(p){return p.inHand&&!p.allIn&&(!p.acted||p.bet<G.currentBet-1e-9);}
+function nextToAct(from){for(let k=1;k<=6;k++){const i=(from+k)%6;if(needsAct(P()[i]))return i;}return -1;}
+function put(p,amt){amt=Math.min(amt,p.stack);p.stack=r1(p.stack-amt);p.bet=r1(p.bet+amt);p.contrib=r1(p.contrib+amt);if(p.stack<=1e-9){p.stack=0;p.allIn=true;}}
+function canRaise(i){const p=P()[i];if(p.stack<=G.currentBet-p.bet+1e-9)return false;return P().some((q,k)=>k!==i&&q.inHand&&!q.allIn);}
+function isIP(i){const mine=PF_ORDER[posOf(i)];return P().every((q,k)=>k===i||!q.inHand||PF_ORDER[posOf(k)]<mine);}
+function log(t,cls){G.log.push({t,cls:cls||''});}
+
+function newHand(){
+  clearTimeout(timer);selectedDec=-1;const first=!G;
+  const heroPos=settings.positions[Math.floor(Math.random()*settings.positions.length)];
+  const btn=(6-POS.indexOf(heroPos))%6;SES.dealt++;
+  const deck=[...Array(52).keys()];
+  for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  const players=NAMES.map((n,i)=>({name:n,isHero:i===0,stack:100,bet:0,contrib:0,inHand:true,allIn:false,acted:false,last:'',won:0,hole:[deck.pop(),deck.pop()],range:new Float64Array(NC).fill(1)}));
+  G={players,button:btn,deck,board:[],street:0,currentBet:1,lastRaise:1,pfRaises:0,pfRaisers:[],pfLimpers:[],pfCallers:[],lastAggr:-1,prevAggr:-1,decisions:[],log:[],over:false,heroRec:null,toAct:-1,showdown:false,result:''};
+  const sb=(btn+1)%6,bb=(btn+2)%6;
+  put(P()[sb],0.5);put(P()[bb],1);
+  log(`── ゲーム ${SES.games+1}/${SES.target} ── あなたは ${posOf(0)}（${cardTxt(P()[0].hole)}）`,'st');
+  log(`${P()[sb].name} SB 0.5 / ${P()[bb].name} BB 1`);
+  G.toAct=nextToAct(bb);
+  if(isLive())render();if(first)renderCoach();proceed();
+}
+
+function proceed(){
+  if(G.over||G.paused)return;
+  if(countIn()===1)return finishHand();
+  if(G.toAct<0)return endStreet();
+  const i=G.toAct;const live=isLive();
+  if(live)render();
+  if(P()[i].isHero){if(settings.streets[G.street])heroTurn();else autoHero();}
+  else if(live){timer=setTimeout(()=>{botAct(i);},SPEED[settings.speed]||700);}
+  else botAct(i);
+}
+function isLive(){const h=P()[0];return settings.streets[G.street]&&h.inHand&&!h.allIn;}
+function autoHero(){
+  const rec=analyze(0,false);const f={...rec.freqs};const toCall=G.currentBet-P()[0].bet;
+  const later=settings.streets.some((v,s)=>v&&s>G.street);let type='fold';
+  if(later&&G.street===0){const nf=['check','call','raise'].filter(k=>f[k]>0);if(nf.length)type=nf.reduce((a,b)=>f[a]>=f[b]?a:b);}
+  else{if(later)f.fold*=0.3;const t=f.fold+f.check+f.call+f.raise;let r=Math.random()*t;for(const k of['fold','check','call','raise']){if(r<f[k]){type=k;break;}r-=f[k];}}
+  if(type==='fold'&&toCall<=1e-9)type='check';
+  doAction(0,type,rec.raiseTo);afterAction(0);
+}
+function afterAction(i){G.toAct=nextToAct(i);proceed();}
+
+function endStreet(){
+  for(const p of P()){p.bet=0;p.acted=false;}
+  G.currentBet=0;G.lastRaise=1;G.prevAggr=G.lastAggr;G.lastAggr=-1;
+  if(G.street===3)return showdown();
+  G.street++;
+  if(G.street===1)G.board.push(G.deck.pop(),G.deck.pop(),G.deck.pop());else G.board.push(G.deck.pop());
+  for(const p of P())if(p.inHand)p.last='';
+  log(`${['','フロップ','ターン','リバー'][G.street]}: ${cardTxt(G.board)}（ポット ${fmt(potTotal())}）`,'st');
+  const canAct=P().filter(p=>p.inHand&&!p.allIn).length;
+  if(canAct<=1)return endStreet();
+  G.toAct=nextToAct(G.button);
+  proceed();
+}
+
+function doAction(i,type,to){
+  const p=P()[i];
+  updateRange(i,type);
+  const toCall=r1(G.currentBet-p.bet);
+  if(type==='raise'){to=Math.min(r1(to),r1(p.stack+p.bet));if(to<=G.currentBet+1e-9)type=toCall>0?'call':'check';}
+  if(type==='fold'){p.inHand=false;p.last='フォールド';}
+  else if(type==='check'){p.acted=true;p.last='チェック';}
+  else if(type==='call'){
+    put(p,toCall);p.acted=true;p.last='コール '+fmt(p.bet);
+    if(G.street===0){if(G.pfRaises===0){if(posOf(i)!=='BB')G.pfLimpers.push(i);}else G.pfCallers.push(i);}
+  }else{
+    const inc=to-G.currentBet;if(inc>=G.lastRaise-1e-9)G.lastRaise=inc;
+    const wasBet=G.currentBet;
+    for(let k=0;k<6;k++)if(k!==i&&P()[k].inHand&&!P()[k].allIn)P()[k].acted=false;
+    put(p,to-p.bet);G.currentBet=p.bet;p.acted=true;G.lastAggr=i;
+    if(G.street===0){G.pfRaises++;G.pfRaisers.push(i);G.pfCallers=[];p.last=['','レイズ','3ベット','4ベット','5ベット'][Math.min(G.pfRaises,4)]+' '+fmt(p.bet);}
+    else p.last=(wasBet>0?'レイズ ':'ベット ')+fmt(p.bet);
+  }
+  if(p.allIn&&type!=='fold'&&type!=='check')p.last+='（オールイン）';
+  log(`${p.name}（${posOf(i)}）: ${p.last}`,p.isHero?'me':'');
+}
+
+function botAct(i){
+  const rec=analyze(i,false);const f=rec.freqs;let r=Math.random(),type='fold';
+  for(const k of['fold','check','call','raise']){if(r<f[k]){type=k;break;}r-=f[k];}
+  if(type==='fold'&&G.currentBet-P()[i].bet<=1e-9)type='check';
+  doAction(i,type,rec.raiseTo);afterAction(i);
+}
+
+/* ================= range modeling ================= */
+function updateRange(i,type){
+  const p=P()[i],w=p.range;
+  if(type==='fold')return;
+  if(G.street===0){
+    const spot=preflopSpot(i);const cache={};
+    for(let k=0;k<NC;k++){if(w[k]<=0)continue;const c=COMBO_CLS[k];const f=cache[c]||(cache[c]=spotFreq(spot,c));
+      const pr=type==='raise'?f.raise:type==='call'?f.call:type==='check'?f.fold+f.call:f.fold;w[k]*=Math.max(pr,0.015);}
+  }else{
+    const S=getStrengths(G.board),river=G.board.length===5;
+    for(let k=0;k<NC;k++){if(w[k]<=0)continue;const pp=S.p[k];if(pp<0){w[k]=0;continue;}const d=S.draw[k];let L;
+      if(type==='raise')L=pp>=0.9?1:pp>=0.75?0.7:(!river&&d>=1)?0.6:(!river&&d>=0.5)?0.35:pp>=0.45?0.15:0.22;
+      else if(type==='call')L=pp>=0.9?0.55:pp>=0.55?1:(!river&&d>=1)?0.95:(!river&&d>=0.5)?0.5:pp>=0.35?0.4:0.06;
+      else L=pp>=0.9?0.35:(!river&&d>=1)?0.6:1;
+      w[k]*=L;}
+  }
+  let mx=0;for(let k=0;k<NC;k++)if(w[k]>mx)mx=w[k];
+  if(mx>0)for(let k=0;k<NC;k++)w[k]/=mx;else w.fill(1);
+}
+function rangeStats(w,S){let tw=0,sp=0,nut=0;for(let k=0;k<NC;k++){const x=w[k];if(x<=0||S.p[k]<0)continue;tw+=x;sp+=x*effS(S,k);if(S.p[k]>=0.95)nut+=x;}return tw?{avg:sp/tw,nut:nut/tw}:{avg:.5,nut:0};}
+function pctInRange(w,S,k0){const e0=effS(S,k0);let st=0,tw=0;for(let k=0;k<NC;k++){const x=w[k];if(x<=0||S.p[k]<0)continue;tw+=x;if(effS(S,k)>e0)st+=x;}return tw?st/tw:.5;}
+
+function equityMC(hole,board,ranges,iters){
+  const known=new Uint8Array(52);hole.concat(board).forEach(c=>known[c]=1);
+  const samplers=ranges.map(w=>{const idx=[],cum=[];let t=0;for(let k=0;k<NC;k++){const x=w[k];if(x<=0)continue;const[a,b]=COMBOS[k];if(known[a]||known[b])continue;t+=x;idx.push(k);cum.push(t);}
+    if(!idx.length){for(let k=0;k<NC;k++){const[a,b]=COMBOS[k];if(known[a]||known[b])continue;t+=1;idx.push(k);cum.push(t);}}return{idx,cum,t};});
+  const deck=[];for(let c=0;c<52;c++)if(!known[c])deck.push(c);
+  const used=new Int32Array(52);let stamp=0,win=0,n=0;const opp=[];const full=new Array(7);
+  for(let it=0;it<iters;it++){
+    stamp++;opp.length=0;let ok=true;
+    for(const s of samplers){let got=false;
+      for(let tr=0;tr<15;tr++){const r=Math.random()*s.t;let lo=0,hi=s.cum.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(s.cum[mid]<r)lo=mid+1;else hi=mid;}
+        const[a,b]=COMBOS[s.idx[lo]];if(used[a]===stamp||used[b]===stamp)continue;used[a]=used[b]=stamp;opp.push(a,b);got=true;break;}
+      if(!got){ok=false;break;}}
+    if(!ok)continue;
+    const bd=board.slice();while(bd.length<5){const c=deck[(Math.random()*deck.length)|0];if(used[c]===stamp)continue;used[c]=stamp;bd.push(c);}
+    const hv=evalCards([hole[0],hole[1],...bd]);let best=-1,ties=0;
+    for(let j=0;j<opp.length;j+=2){const ov=evalCards([opp[j],opp[j+1],...bd]);if(ov>best){best=ov;ties=1;}else if(ov===best)ties++;}
+    if(hv>best)win+=1;else if(hv===best)win+=1/(ties+1);n++;
+  }
+  return n?win/n:.5;
+}
+
+/* ================= spot analysis ================= */
+function tighter(pos){return{BTN:'CO',CO:'HJ',HJ:'UTG',UTG:'UTG',SB:'CO'}[pos]||pos;}
+function preflopSpot(i){
+  const pos=posOf(i),R=G.pfRaises;let key,label,kind,multi=false;
+  if(R===0){
+    if(!G.pfLimpers.length){key='RFI_'+pos;label=`${pos}：前の全員がフォールド（オープン判断）`;kind='rfi';}
+    else if(pos==='BB'){key='BB_vs_limp';label='BB：リンプされたポット';kind='bblimp';}
+    else{key='RFI_'+tighter(pos);label=`${pos}：リンパーがいる（アイソレーション判断）`;kind='iso';}
+  }else if(R===1){
+    const opPos=posOf(G.pfRaisers[0]);const grp=(opPos==='UTG'||opPos==='HJ')?'EP':(opPos==='SB'?'SB':'LP');
+    multi=G.pfCallers.length>0;
+    if(pos==='BB')key=grp==='SB'?'BB_vs_SB':grp==='EP'?'BB_vs_EP':'BB_vs_LP';
+    else if(pos==='SB')key=grp==='EP'?'SB_vs_EP':'SB_vs_LP';
+    else if(PF_ORDER[pos]<PF_ORDER[opPos])key='SB_vs_LP';
+    else key=grp==='LP'?'IP_vs_LP':'IP_vs_EP';
+    label=`${pos} vs ${opPos} のオープン`+(multi?`（コーラー${G.pfCallers.length}人）`:'');kind='vsopen';
+  }else if(R===2){
+    const op=G.pfRaisers[0],tb=G.pfRaisers[1];
+    if(i===op){const ip=PF_ORDER[pos]>PF_ORDER[posOf(tb)];key=ip?'vs3bet_IP':'vs3bet_OOP';label=`オープン後に ${posOf(tb)} から3ベット（${ip?'ポジションあり':'ポジションなし'}）`;kind='vs3bet';}
+    else{key='cold_vs_3bet';label=`${posOf(op)} のオープンに ${posOf(tb)} が3ベット`;kind='cold3';}
+  }else if(R===3){
+    if(i===G.pfRaisers[1]){key='vs4bet';label='自分の3ベットに4ベットが返ってきた';}else{key='cold_vs_4bet';label='4ベットまで進んだポット';}kind='vs4';
+  }else{key='vs5bet';label='5ベット（ほぼオールイン）に直面';kind='vs5';}
+  return{key,chart:CH[key],label,kind,multi,pos};
+}
+function preflopRaiseSize(i){
+  const p=P()[i],pos=posOf(i),R=G.pfRaises,maxTo=r1(p.stack+p.bet);let to;
+  if(R===0)to=G.pfLimpers.length?4+G.pfLimpers.length:(pos==='SB'?3:2.5);
+  else if(R===1){const oop=pos==='SB'||pos==='BB';to=G.currentBet*(oop?3.6:3)+G.pfCallers.length*G.currentBet;to=Math.round(to*2)/2;}
+  else if(R===2)to=Math.round(G.currentBet*2.3*2)/2;
+  else to=maxTo;
+  to=Math.max(to,G.currentBet+G.lastRaise);
+  if(to>=maxTo*0.55)to=maxTo;
+  return Math.min(to,maxTo);
+}
+function texture(board){
+  const sc=[0,0,0,0];board.forEach(c=>sc[c&3]++);const ms=Math.max(...sc);
+  const rs=[...new Set(board.map(c=>c>>2))];if(rs.includes(12))rs.push(-1);rs.sort((a,b)=>a-b);
+  let conn=false;for(let a=0;a+2<rs.length;a++)if(rs[a+2]-rs[a]<=4)conn=true;
+  const paired=new Set(board.map(c=>c>>2)).size<board.length;
+  const wet=ms>=3||(ms>=2&&board.length<5&&conn)||(conn&&board.length===3&&ms>=2);
+  let label=ms>=3?(board.length===3?'モノトーン':'フラッシュ完成可能'):wet?'ウェット（ドローが多い）':conn?'やや連結':'ドライ（ドローが少ない）';
+  if(paired)label+='・ペアボード';
+  return{wet,label,paired,ms,conn};
+}
+function describe(hole,board){
+  const v=evalCards([...hole,...board]),cat=v>>20;
+  const names=['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'];
+  let s=names[cat];const h=hole.map(c=>c>>2),br=[...new Set(board.map(c=>c>>2))].sort((a,b)=>b-a);
+  const bcount=r=>board.filter(c=>(c>>2)===r).length;
+  if(cat===1){const pr=(v>>12)&15;
+    if(h[0]===h[1]){s=pr>br[0]?'オーバーペア':pr<br[br.length-1]?'アンダーペア':'ミドルのポケットペア';}
+    else if(bcount(pr)===2&&!h.includes(pr))s='ボードのペアのみ（実質ハイカード）';
+    else{const kick=h[0]===pr?h[1]:h[0];s=pr===br[0]?`トップペア（${RANKS[kick]}キッカー）`:pr===br[1]?'セカンドペア':'ボトムペア';}}
+  if(cat===3){const t=(v>>8)&15;s=(h[0]===h[1]&&h[0]===t)?'セット':bcount(t)===3?'ボードのスリーカード':'トリップス';}
+  if(cat===2&&board.length&&!h.some(r=>{const v2=v;return((v2>>8)&15)===r||((v2>>4)&15)===r;}))s='ボードのツーペア';
+  if(board.length<5&&cat<4){
+    const sc=[0,0,0,0],bsc=[0,0,0,0];let bm=0;board.forEach(c=>{sc[c&3]++;bsc[c&3]++;bm|=1<<(c>>2);});hole.forEach(c=>sc[c&3]++);
+    const fd=sc.some((n,i)=>n===4&&bsc[i]<4);const m=bm|(1<<h[0])|(1<<h[1]);let outs=0;
+    for(let r=0;r<13;r++){if(m>>r&1)continue;if(straightHigh(m|1<<r)>=0&&straightHigh(bm|1<<r)<0)outs++;}
+    if(fd)s+=' + フラッシュドロー';if(outs>=2)s+=' + オープンエンド';else if(outs===1)s+=' + ガットショット';
+  }
+  return s;
+}
+
+function analyze(i,forHero){
+  const p=P()[i];const toCall=r1(G.currentBet-p.bet);const pot=potTotal();
+  const opps=P().filter((q,k)=>k!==i&&q.inHand);
+  return G.street===0?analyzePre(i,p,toCall,pot,opps,forHero):analyzePost(i,p,toCall,pot,opps,forHero);
+}
+function finalize(f){const t=f.fold+f.check+f.call+f.raise;for(const k in f)f[k]=t?f[k]/t:0;return f;}
+
+function analyzePre(i,p,toCall,pot,opps,forHero){
+  const spot=preflopSpot(i);const cls=clsOf(p.hole[0],p.hole[1]);
+  const base=spotFreq(spot,cls);const cr=canRaise(i);
+  let f={fold:base.fold,check:0,call:base.call,raise:base.raise};
+  if(!cr){f.call+=f.raise;f.raise=0;}
+  if(toCall<=1e-9){f.check=f.fold+f.call;f.fold=0;f.call=0;}
+  finalize(f);
+  const raiseTo=preflopRaiseSize(i);const maxTo=r1(p.stack+p.bet);
+  const rec={street:0,spot,cls,freqs:f,raiseTo,sizeKey:raiseTo>=maxTo?'allin':'std',toCall,pot,notes:[],pos:spot.pos};
+  if(!forHero)return rec;
+  rec.mix=spotMix(spot);
+  rec.po=toCall>0?toCall/(pot+toCall):null;
+  if(G.pfRaises>=1){const lr=P()[G.pfRaisers[G.pfRaisers.length-1]];rec.eq=equityMC(p.hole,[],[lr.range],1500);rec.eqVs=lr.name;}
+  const n=rec.notes,pos=spot.pos;
+  if(base.raise===1)n.push(`${cls} はこのスポットで<b>常にレイズ</b>するハンドです。`);
+  else if(base.raise>0&&base.call>0)n.push(`${cls} は<b>レイズとコールを混ぜる</b>ハンドです（それぞれ約半分）。どちらを選んでも正解の範囲です。`);
+  else if(base.raise>0)n.push(`${cls} は<b>レイズとフォールドの境界</b>にあるハンドです。GTOでは確率的に混ぜ、どちらも損失はごく小さくなります。`);
+  else if(base.call>=0.99)n.push(`${cls} は<b>コールで参加</b>するハンドです。レイズするほど強くはなく、降りるには惜しい強さです。`);
+  else if(base.call>0)n.push(`${cls} は<b>コールとフォールドの境界</b>にあるハンドです。`);
+  else n.push(`${cls} はこのスポットのレンジ外です。<b>${toCall>0?'フォールド':'チェック'}</b>が基本です。`);
+  if(spot.kind==='rfi')n.push(`${pos} のオープンレンジは全体の約${pctS(rec.mix.r)}。後ろに残っている人数が少ないポジションほど、オープンできる範囲は広がります。`);
+  if(spot.kind==='iso')n.push('リンパーがいるときは、1つタイトなポジションのオープンレンジを基準に大きめ（4bb+リンパー1人ごとに1bb）でアイソレーションします。リンプでついていく選択はほぼありません。');
+  if(spot.kind==='bblimp')n.push('BBはリンプに対して強いハンドでレイズし、それ以外は無料でフロップを見ます（チェック）。');
+  if(spot.kind==='vsopen'){
+    if(pos==='BB')n.push(`BBはすでに1bbを払っているのでポットオッズが良く、最も広くディフェンスします。このスポットの参加率は約${pctS(rec.mix.r+rec.mix.c)}。`);
+    else if(pos==='SB')n.push('SBはフロップ以降ずっとポジションが不利なので、コールより「3ベットかフォールド」が中心です。');
+    else n.push(`ポジションがあるのでコールでも戦えます。ただし後ろのブラインドからのスクイーズ（3ベット）に注意。参加率は約${pctS(rec.mix.r+rec.mix.c)}。`);
+    if(spot.multi)n.push('すでにコールしたプレイヤーがいるので、コールはペアやスーテッドなど伸びしろのあるハンドに絞ります。');
+  }
+  if(spot.kind==='vs3bet')n.push(spot.key==='vs3bet_IP'?'ポジションがあるので、コールで戦えるハンドが比較的多くなります。':'ポジションがないので、コールするハンドを絞り、4ベットかフォールドの比重が高くなります。');
+  if(spot.kind==='vs4'||spot.kind==='vs5')n.push('4ベット以降は相手のレンジがとても強く絞られています。プレミアムハンド以外はフォールドが基本です。');
+  if((cls==='A5s'||cls==='A4s'||cls==='A3s')&&base.raise>0&&spot.kind!=='rfi')n.push(`${cls} はAを持つことで相手のAA/AKの組み合わせを減らし（ブロッカー）、ホイールやナッツフラッシュも狙えるため、3ベット/4ベットのブラフに向いています。`);
+  if(rec.eq!=null)n.push(`${rec.eqVs} の推定レンジに対するあなたのエクイティは約<b>${pctS(rec.eq)}</b>${rec.po?`。コールに必要な勝率は${pctS(rec.po)}ですが、プリフロップはポジションと実現率（エクイティを最後まで活かせる度合い）も考慮して判断します`:''}。`);
+  return rec;
+}
+
+function analyzePost(i,p,toCall,pot,opps,forHero){
+  const S=getStrengths(G.board);const k0=CIDX[p.hole[0]*52+p.hole[1]];
+  const river=G.board.length===5,nOpp=opps.length;
+  const eq=equityMC(p.hole,G.board,opps.map(q=>q.range),forHero?Math.round(2600/Math.sqrt(nOpp)):450);
+  const own=rangeStats(p.range,S);let opp={avg:0,nut:0},mainOpp=opps[0];
+  for(const q of opps){const s=rangeStats(q.range,S);if(s.avg>opp.avg){opp=s;}}
+  if(G.lastAggr>=0&&P()[G.lastAggr]!==p&&P()[G.lastAggr].inHand)mainOpp=P()[G.lastAggr];
+  const rangeAdv=own.avg-opp.avg,nutAdv=own.nut-opp.nut;
+  const pct=pctInRange(p.range,S,k0);const tex=texture(G.board);const ip=isIP(i);
+  const dsc=river?0:S.draw[k0];const cr=canRaise(i);const maxTo=r1(p.stack+p.bet);
+  const fair=1/(nOpp+1);const n=[];let f={fold:0,check:0,call:0,raise:0},raiseTo=0,sizeKey=null,po=null,mdf=null,eqR=null,cls='';
+  const desc=forHero?describe(p.hole,G.board):'';
+  if(toCall>0){
+    po=toCall/(pot+toCall);mdf=1-toCall/pot;
+    const R=(river?1:(ip?1:0.88))*(nOpp>1?0.95:1);eqR=eq*R;const margin=eqR-po;const inMdf=pct<=mdf;
+    if(eq>=0.78&&cr){f.raise=river?0.65:0.55;f.call=1-f.raise;cls='value';
+      n.push(`相手のベットレンジに対しても<b>${pctS(eq)}</b>勝てる非常に強いハンドです。レイズでバリューを取りつつ、一部はコールで弱いハンドからのブラフも誘います。`);}
+    else if(eq>=0.62&&cr){f.raise=0.2;f.call=0.8;cls='strong';
+      n.push('相手のレンジに十分勝っていますが、レイズすると相手の弱いハンドが降りて強いハンドだけが残ります。主にコールで、時々レイズします。');}
+    else if(!river&&dsc>=1.5&&cr){f.raise=0.35;f.call=margin>-0.05?0.65:0.35;f.fold=Math.max(0,1-f.raise-f.call);cls='combo';
+      n.push('コンボドロー（複数のドロー）はアウツが多く、セミブラフレイズの最有力候補です。相手を降ろせる可能性と、ヒットしたときの勝ちの両方があります。');}
+    else if(!river&&dsc>=1&&cr&&margin>-0.08){if(margin>=0){f.raise=0.2;f.call=0.8;}else{f.raise=0.25;f.call=0.4;f.fold=0.35;}cls='draw';
+      n.push('ドローは今の勝率以上にヒット時に大きく勝てる（インプライドオッズ）ため、ポットオッズがわずかに足りなくても続行できます。一部をセミブラフレイズに回すとレンジのバランスが取れます。');}
+    else if(margin>=0.06){f.call=1;cls='call';n.push(`補正後のエクイティ${pctS(eqR)}が必要勝率${pctS(po)}を上回っているので、<b>コールが利益的</b>です。レイズするほどの強さはありません。`);}
+    else if(margin>=-0.04){f.call=inMdf?0.65:0.4;f.fold=1-f.call;cls='border';
+      n.push(`エクイティと必要勝率がほぼ同じ<b>境界のハンド</b>です。GTOではコールとフォールドを混ぜます。${inMdf?'レンジ内での順位がMDFの範囲内なので、やや多めにディフェンスします。':'レンジ内での順位がMDFの外側なので、やや多めに降ります。'}`);}
+    else if(margin>=-0.12){f.call=inMdf?0.3:0.12;f.fold=1-f.call;cls='weak';
+      n.push(`必要勝率${pctS(po)}に対してエクイティが足りません。基本はフォールドですが、${inMdf?'レンジ内では上位なので、ブラフキャッチとして少しだけコールを混ぜます。':'ごくまれにブラフキャッチャーとしてコールする程度です。'}`);}
+    else{f.fold=1;cls='fold';n.push(`エクイティ${pctS(eq)}は必要勝率${pctS(po)}を大きく下回っています。<b>フォールド</b>が正解です。`);}
+    if(!cr){f.call+=f.raise;f.raise=0;}
+    raiseTo=Math.max(r1(G.currentBet*3),r1(G.currentBet+G.lastRaise));if(raiseTo>=maxTo*0.6)raiseTo=maxTo;sizeKey=raiseTo>=maxTo?'allin':'x3';
+    n.push(`MDF（最低防衛頻度）は${pctS(mdf)}。相手のブラフを自動的に儲けさせないには、レンジの上位${pctS(mdf)}を続行させる必要があります。あなたのハンドはレンジ内で上位${pctS(pct)}です。`);
+  }else{
+    const initiative=G.prevAggr===i;
+    let base=0.42+rangeAdv*2.2+nutAdv*1.5+(initiative?0.12:-0.05);base=clamp(base,0.12,0.85);if(nOpp>1)base*=0.65;
+    const valT=fair+(1-fair)*0.33,medT=fair*0.85;let bet;
+    if(eq>=valT){bet=river?0.85:clamp(base+0.3,0.55,0.9);cls='value';n.push(`推定エクイティ${pctS(eq)}で相手のレンジに大きく勝っています。<b>バリューベット</b>で、より弱いハンドからチップを取りにいきます。`);}
+    else if(!river&&dsc>=1){bet=clamp(base+0.1,0.3,0.75);cls='draw';n.push('強いドローはベット（セミブラフ）に向いています。相手を降ろせる可能性と、ヒットしたときの勝ちの両方があります。');}
+    else if(eq>=medT){bet=river?0.1:clamp((tex.wet?0.35:0.2)*(base/0.45),0.08,0.45);cls='medium';n.push(`中程度の強さ（エクイティ${pctS(eq)}）のハンドは、ベットすると弱いハンドは降り、強いハンドだけにコールされがちです。<b>チェック中心</b>でショーダウンを目指します${tex.wet&&!river?'。ウェットボードでは守りのベットを少し混ぜます':''}。`);}
+    else{
+      if(river){bet=pct>0.7?0.35:0.15;n.push(pct>0.7?'リバーでショーダウンでは勝てない最弱クラスのハンドは、バリューベットとのバランスを取るための<b>ブラフ候補</b>です。一定割合だけブラフします。':'勝ち目は薄いものの、レンジ内の最弱層ではありません。ブラフにはもっと弱いハンドを使うので、主にチェックします。');}
+      else{bet=base*(G.street===1?0.6:0.45);if(nOpp>1)bet*=0.6;n.push(`弱いハンドです。${base>0.5?'レンジ全体が有利なボードなので、一部はブラフでベットできます。':'レンジが有利ではないので、ブラフは控えめにしてチェックが中心です。'}`);}
+      cls='air';
+    }
+    if(!cr)bet=0;
+    f.raise=bet;f.check=1-bet;
+    let frac;
+    if(river)frac=((cls==='value'&&eq>=0.85)||cls==='air')&&nutAdv>0.03?1.25:0.75;
+    else if(G.street===1&&!tex.wet&&rangeAdv>0)frac=0.33;
+    else frac=0.75;
+    raiseTo=Math.max(1,r1(pot*frac));if(raiseTo>=maxTo*0.85)raiseTo=maxTo;
+    sizeKey=raiseTo>=maxTo?'allin':frac===0.33?'s33':frac===0.75?'s75':'s125';
+    n.push(`レンジ比較：あなたの平均強さ${pctS(own.avg)} vs 相手${pctS(opp.avg)}（${rangeAdv>0.03?'あなたが有利':rangeAdv<-0.03?'相手が有利':'ほぼ互角'}）。${initiative?'前のストリートでアグレッサーだったので、ベット頻度が上がります。':''}`);
+    if(bet>0.05)n.push(frac===0.33?'サイズは<b>33%</b>推奨：ドライボードでレンジ優位があるときは、小さいサイズでレンジ全体を頻繁にベットするのが効率的です。':frac===0.75?`サイズは<b>75%</b>推奨：${tex.wet?'ドローが多いボードでは相手に正しいオッズを与えないよう大きめに打ちます。':'ターン以降はレンジが二極化（強いハンドとブラフ）していくので、大きめのサイズが基本です。'}`:'サイズは<b>オーバーベット(125%)</b>推奨：ナッツ級のハンドを相手より多く持つ（ナッツアドバンテージ）ときは、大きなサイズで最大の価値を取り、ブラフも効果的になります。');
+  }
+  finalize(f);
+  return{street:G.street,freqs:f,raiseTo,sizeKey,toCall,pot,eq,eqR,po,mdf,pct,rangeAdv,nutAdv,ownAvg:own.avg,oppAvg:opp.avg,tex,ip,desc,notes:n,cls,mainOpp:mainOpp?mainOpp.name:'',oppRange:mainOpp?Float64Array.from(mainOpp.range):null,board:G.board.slice()};
+}
+
+/* ================= hero ================= */
+function heroOptions(){
+  const p=P()[0];const toCall=r1(G.currentBet-p.bet);const maxTo=r1(p.stack+p.bet);const opts=[];
+  if(!canRaise(0))return{toCall,opts};
+  const minTo=r1(G.currentBet+G.lastRaise);
+  const add=(key,label,to)=>{to=Math.min(maxTo,Math.max(minTo,r1(to)));if(to>=maxTo){key='allin';}if(opts.some(o=>o.to===to))return;opts.push({key,label:key==='allin'?'オールイン':label,to});};
+  if(G.street===0){add('std',G.pfRaises===0?'レイズ':['','3ベット','4ベット','5ベット'][Math.min(G.pfRaises,3)],preflopRaiseSize(0));}
+  else if(G.currentBet===0){const pot=potTotal();add('s33','ベット 33%',pot*0.33);add('s75','ベット 75%',pot*0.75);add('s125','ベット 125%',pot*1.25);}
+  else add('x3','レイズ 3倍',G.currentBet*3);
+  add('allin','オールイン',maxTo);
+  return{toCall,opts};
+}
+function heroTurn(){
+  G.heroRec=analyze(0,true);G.heroSnap=makeSnap(G.heroRec);
+  renderActions();
+  if(settings.hint)renderCoach({snap:G.heroSnap,hint:true});else renderCoach({pending:true});
+}
+function heatOf(range,board){
+  const used=new Set(board);const agg={},cnt={};
+  for(let k=0;k<NC;k++){const[a,b]=COMBOS[k];if(used.has(a)||used.has(b))continue;const c=COMBO_CLS[k];agg[c]=(agg[c]||0)+range[k];cnt[c]=(cnt[c]||0)+1;}
+  let mx=0;for(const c in agg){agg[c]/=cnt[c];if(agg[c]>mx)mx=agg[c];}
+  return ALL_CLS.map(c=>mx?Math.round((agg[c]||0)/mx*100)/100:0);
+}
+function makeSnap(rec){
+  const p=P()[0];
+  const s={handNo:SES.games+1,pos:posOf(0),street:rec.street,hole:p.hole.slice(),board:G.board.slice(),freqs:{...rec.freqs},sizeKey:rec.sizeKey,raiseTo:rec.raiseTo,toCall:rec.toCall,pot:rec.pot,
+    notes:rec.notes.slice(),eq:rec.eq,eqR:rec.eqR,po:rec.po,mdf:rec.mdf,pct:rec.pct,rangeAdv:rec.rangeAdv,ownAvg:rec.ownAvg,oppAvg:rec.oppAvg,ip:rec.ip,desc:rec.desc||'',
+    texLabel:rec.tex?rec.tex.label:'',mainOpp:rec.mainOpp||'',mix:rec.mix,eqVs:rec.eqVs,
+    log:G.log.map(l=>({t:l.t,cls:l.cls})),
+    seats:P().map((q,k)=>({name:q.name,pos:posOf(k),stack:q.stack,bet:q.bet,inHand:q.inHand,hero:q.isHero}))};
+  if(rec.street===0){s.spotKey=rec.spot.key;s.spotLabel=rec.spot.label;s.multi=rec.spot.multi;}
+  else if(rec.oppRange)s.heat=heatOf(rec.oppRange,rec.board);
+  return s;
+}
+function continueGame(){if(!G||!G.paused)return;G.paused=false;afterAction(0);}
+const PREMIUM=parseRange('QQ+,AKs,AKo');
+const PF_STAKE={rfi:0.45,iso:0.7,bblimp:0.35,vsopen:0.9,cold3:1.5,vs3bet:2,vs4:5,vs5:8};
+/* 推定EVロス（簡易モデル）: 推奨頻度からのずれ × その場面で動くチップ量 */
+function estimateLoss(rec,type,ratio,evCall){
+  if(ratio>=0.8)return 0;
+  const miss=1-ratio;
+  if(rec.street===0){let st=PF_STAKE[rec.spot.kind]||0.8;if(PREMIUM.has(rec.cls)&&type==='fold')st*=4;return miss*st;}
+  if(evCall!=null&&(type==='call'||type==='fold')&&rec.freqs.raise<0.5){
+    const direct=type==='fold'?Math.max(0,evCall):Math.max(0,-evCall);return Math.max(direct,miss*0.05*rec.pot);
+  }
+  return miss*0.15*rec.pot;
+}
+const SIZE_LBL={s33:'33%',s75:'75%',s125:'125%',x3:'3倍',std:'標準サイズ',allin:'オールイン'};
+function heroAct(type,sizeKey,to){
+  if(!G||G.over||G.toAct!==0)return;
+  const rec=G.heroRec;const f=rec.freqs;const best=Math.max(f.fold,f.check,f.call,f.raise);
+  let ratio=best>0?(f[type]||0)/best:1;let sizeNote=null;
+  if(type==='raise'&&rec.sizeKey&&sizeKey!==rec.sizeKey&&f.raise>0.05){ratio*=0.9;sizeNote=`アクションは良いですが、推奨サイズは<b>${SIZE_LBL[rec.sizeKey]}</b>（${fmt(rec.raiseTo)}bb）です。あなたは${SIZE_LBL[sizeKey]}を選びました。`;}
+  let g=ratio>=0.8?['最善','best']:ratio>=0.35?['良い（ミックス）','good']:ratio>=0.1?['不正確','inacc']:['ミス','miss'];
+  const evCall=(rec.street>0&&rec.toCall>0)?rec.eqR*(rec.pot+rec.toCall)-rec.toCall:null;
+  const evLoss=estimateLoss(rec,type,ratio,evCall);
+  const p=P()[0];
+  const lbl=type==='fold'?'フォールド':type==='check'?'チェック':type==='call'?`コール ${fmt(rec.toCall)}`:(G.street>0&&G.currentBet===0?'ベット ':'レイズ to ')+fmt(Math.min(to,p.stack+p.bet));
+  const dec=Object.assign(G.heroSnap,{id:++histSeq,type,sizeKey:rec.sizeKey,chosenSize:sizeKey,label:lbl,grade:g,score:Math.round(ratio*100),sizeNote,evLoss,evCall});
+  G.decisions.push(dec);selectedId=dec.id;
+  HISTORY.unshift(dec);saveHistory();
+  SES.decisions++;SES.scoreSum+=ratio*100;SES.counts[g[1]]++;SES.evLoss+=evLoss;
+  const bs=SES.byStreet[rec.street];bs.n++;bs.sum+=ratio*100;bs.ev+=evLoss;
+  const bp=SES.byPos[dec.pos]||(SES.byPos[dec.pos]={n:0,sum:0,ev:0});bp.n++;bp.sum+=ratio*100;bp.ev+=evLoss;
+  renderCoach({snap:dec});
+  doAction(0,type,to);
+  G.paused=true;render();
+}
+
+/* ================= showdown ================= */
+function showdown(){
+  while(G.board.length<5)G.board.push(G.deck.pop());
+  G.showdown=true;finishHand();
+}
+function finishHand(){
+  G.over=true;G.toAct=-1;clearTimeout(timer);
+  const ps=P();const live=ps.filter(p=>p.inHand);const total=potTotal();
+  if(live.length===1){live[0].won=total;live[0].stack=r1(live[0].stack+total);G.result=`${live[0].name} が ${fmt(total)}bb を獲得（全員フォールド）`;log(G.result,'st');}
+  else{
+    const vals=new Map(live.map(p=>[p,evalCards([...p.hole,...G.board])]));
+    const levels=[...new Set(live.map(p=>p.contrib))].sort((a,b)=>a-b);let prev=0,distributed=0;const msgs=[];
+    for(const lv of levels){
+      let amt=0;for(const q of ps)amt+=Math.max(0,Math.min(q.contrib,lv)-Math.min(q.contrib,prev));
+      if(lv===levels[levels.length-1])amt=total-distributed;
+      const elig=live.filter(q=>q.contrib>=lv);let best=-1,wins=[];
+      for(const q of elig){const v=vals.get(q);if(v>best){best=v;wins=[q];}else if(v===best)wins.push(q);}
+      const share=amt/wins.length;for(const q of wins){q.won+=share;q.stack+=share;}
+      distributed+=amt;prev=lv;
+    }
+    for(const q of live){log(`${q.name}: ${cardTxt(q.hole)} → ${handName(vals.get(q))}`);}
+    const ws=ps.filter(q=>q.won>0);
+    G.result=ws.map(q=>`${q.name} が ${fmt(q.won)}bb を獲得（${handName(vals.get(q))}）`).join('／');
+    log(G.result,'st');
+  }
+  if(!G.decisions.length){SES.skipped=(SES.skipped||0)+1;timer=setTimeout(newHand,0);return;}
+  SES.games++;if(SES.games>=SES.target)SES.done=true;
+  render();
+}
+function handName(v){return['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ'][v>>20];}
+
+/* ================= rendering ================= */
+const $=id=>document.getElementById(id);
+function cardTxt(cs){return cs.map(c=>RANKS[c>>2]+SUITSYM[c&3]).join(' ');}
+function cardHTML(c,extra){return`<span class="card c-${SUITCH[c&3]} ${extra||''}"><b>${RANKS[c>>2]==='T'?'10':RANKS[c>>2]}</b><i>${SUITSYM[c&3]}</i></span>`;}
+const backHTML=()=>'<span class="card back"></span>';
+
+function renderTable(){
+  const ps=P();let h=`<div class="felt"></div><div class="center"><div class="street-tag">${['PREFLOP','FLOP','TURN','RIVER'][G.street]}</div><div class="board">`;
+  for(let k=0;k<5;k++)h+=G.board[k]!=null?cardHTML(G.board[k]):'<span class="slot"></span>';
+  const onTable=ps.reduce((s,p)=>s+p.bet,0);
+  h+=`</div><div class="pot">ポット ${fmt(potTotal()-onTable)}${onTable>0?` ＋ ${fmt(onTable)}`:''} bb</div></div>`;
+  ps.forEach((p,i)=>{
+    const pos=posOf(i);
+    const show=p.isHero||(G.showdown&&p.inHand)||settings.reveal;
+    let cards='';
+    if(p.inHand)cards=show?p.hole.map(c=>cardHTML(c)).join(''):backHTML()+backHTML();
+    else if(show)cards=p.hole.map(c=>cardHTML(c,'dim')).join('');
+    const cl=['seat','s'+i,p.inHand?'':'folded',(G.toAct===i&&!G.over)?'active':'',p.isHero?'hero':'',p.won>0?'winner':''].join(' ');
+    h+=`<div class="${cl}"><div class="seat-cards">${cards}</div><div class="plate">${pos==='BTN'?'<span class="dealer">D</span>':''}<div class="nm">${p.name}<span class="poschip">${pos}</span></div><div class="stk">${fmt(p.stack)} bb</div></div><div class="lastact">${p.won>0?`<span class="won">+${fmt(p.won)}</span>`:p.last}</div></div>`;
+    if(p.bet>0)h+=`<div class="bet b${i}"><i></i>${fmt(p.bet)}</div>`;
+  });
+  $('table').innerHTML=h;
+}
+function renderActions(){
+  const el=$('actions');
+  if(G.over){
+    const lossH=G.decisions.reduce((a,d)=>a+d.evLoss,0);const accH=G.decisions.reduce((a,d)=>a+d.score,0)/G.decisions.length;
+    el.innerHTML=`<div class="result">${G.result}<br>このハンドの評価：正確度 <b>${Math.round(accH)}%</b> ／ 推定EVロス <b>${fmt(lossH)}bb</b></div><div class="btns"><button class="btn btn-next" id="nextBtn">${SES.done?'セッション結果を見る':'次のハンド'}<span class="kbd">N</span></button></div>`;
+    $('nextBtn').onclick=SES.done?showSummary:newHand;return;
+  }
+  if(G.paused){
+    el.innerHTML=`<div class="pausemsg">右のコーチ欄でフィードバックを確認したら、ボタンを押して次へ進んでください。</div><div class="btns"><button class="btn btn-go" id="goBtn">続ける ▶<span class="kbd">Space</span></button></div>`;
+    $('goBtn').onclick=continueGame;return;
+  }
+  if(G.toAct!==0){const p=P()[G.toAct];el.innerHTML=`<div class="thinking">${p?`${p.name}（${posOf(G.toAct)}）が考えています…`:'カードを配っています…'}</div>`;return;}
+  const{toCall,opts}=heroOptions();const pot=potTotal();const p=P()[0];
+  let s=`<div class="situ"><span>あなた：<b>${posOf(0)}</b></span><span>ポット <b>${fmt(pot)}</b> bb</span>`;
+  if(toCall>0)s+=`<span>コール額 <b>${fmt(Math.min(toCall,p.stack))}</b> bb</span><span>必要勝率 <b>${pctS(Math.min(toCall,p.stack)/(pot+Math.min(toCall,p.stack)))}</b></span>`;
+  s+=`<span>残り <b>${fmt(p.stack)}</b> bb</span></div><div class="btns">`;
+  if(toCall>0)s+=`<button class="btn btn-fold" data-a="fold">フォールド<span class="kbd">F</span></button><button class="btn btn-call" data-a="call">コール<small>${fmt(Math.min(toCall,p.stack))}</small><span class="kbd">C</span></button>`;
+  else s+=`<button class="btn btn-check" data-a="check">チェック<span class="kbd">C</span></button>`;
+  opts.forEach((o,k)=>{s+=`<button class="btn btn-raise" data-a="raise" data-k="${o.key}" data-to="${o.to}">${o.label}<small>${o.key==='allin'?fmt(o.to):(G.street===0||G.currentBet>0?'to '+fmt(o.to):fmt(o.to))}</small>${k===0?'<span class="kbd">R</span>':''}</button>`;});
+  el.innerHTML=s+'</div>';
+  el.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>heroAct(b.dataset.a,b.dataset.k,parseFloat(b.dataset.to||'0')));
+}
+function renderStats(){
+  const el=$('stats');if(!SES){el.innerHTML='';return;}
+  const acc=SES.decisions?Math.round(SES.scoreSum/SES.decisions)+'%':'–';
+  el.innerHTML=[['進行',`${SES.games}/${SES.target}`],['正確度',acc],['推定EVロス',fmt(SES.evLoss)+'bb'],['EVロス/ゲーム',SES.games?(SES.evLoss/SES.games).toFixed(2)+'bb':'–'],['判断数',SES.decisions],['ミス',SES.counts.miss]]
+    .map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');
+}
+function renderLog(){const el=$('log');el.innerHTML=G.log.map(l=>`<div class="${l.cls}">${l.t}</div>`).join('');el.scrollTop=el.scrollHeight;}
+function render(){renderTable();renderActions();renderStats();renderLog();renderHistory();}
+
+function mixHTML(rec){
+  const f=rec.freqs;const segs=[['fold','フォールド'],['check','チェック'],['call','コール'],['raise',rec.street>0&&rec.toCall===0?`ベット ${SIZE_LBL[rec.sizeKey]||''}`:`レイズ ${rec.sizeKey==='allin'?'(オールイン)':''}`]];
+  let bar='',leg='';
+  for(const[k,l]of segs){if(f[k]<0.005)continue;bar+=`<div class="mx-${k}" style="width:${f[k]*100}%">${f[k]>=0.14?pctS(f[k]):''}</div>`;leg+=`<span><i class="mx-${k}"></i>${l} <b>${pctS(f[k])}</b></span>`;}
+  return`<div><p class="label">GTO推奨頻度</p><div class="mix">${bar}</div><div class="mixlegend">${leg}</div></div>`;
+}
+function metric(label,val,sub){return`<div class="metric"><small>${label}</small><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;}
+function metricsHTML(rec){
+  let m='';
+  if(rec.street===0){
+    m+=metric('レンジ構成',`${pctS(rec.mix.r)}`,`レイズ ／ コール ${pctS(rec.mix.c)}`);
+    if(rec.po!=null)m+=metric('必要勝率',pctS(rec.po),`コール ${fmt(rec.toCall)}bb`);
+    if(rec.eq!=null)m+=metric('エクイティ',pctS(rec.eq),`vs ${rec.eqVs}`);
+  }else{
+    m+=metric('エクイティ',pctS(rec.eq),'vs 推定レンジ');
+    if(rec.po!=null){m+=metric('必要勝率',pctS(rec.po),`コール ${fmt(rec.toCall)}bb`);m+=metric('MDF',pctS(rec.mdf),'最低防衛頻度');}
+    m+=metric('レンジ内順位',`上位${pctS(rec.pct)}`,'自分のレンジ内');
+    m+=metric('レンジ優位',`${rec.rangeAdv>=0?'+':''}${Math.round(rec.rangeAdv*100)}`,`${pctS(rec.ownAvg)} vs ${pctS(rec.oppAvg)}`);
+    if(rec.po==null)m+=metric('ポジション',rec.ip?'IP':'OOP',rec.ip?'最後に行動':'先に行動');
+  }
+  return`<div class="metrics">${m}</div>`;
+}
+function gridHTML(s){
+  const heroCls=clsOf(s.hole[0],s.hole[1]);let cells='';
+  if(s.street===0){
+    const spot={chart:CH[s.spotKey],multi:s.multi};if(!spot.chart)return'';
+    for(let i=0;i<13;i++)for(let j=0;j<13;j++){const c=gridCls(i,j);const f=spotFreq(spot,c);const a=f.raise*100,b=a+f.call*100;
+      cells+=`<div class="${c===heroCls?'me':''}" style="background:linear-gradient(90deg,var(--brass) 0 ${a}%,var(--mint) ${a}% ${b}%,var(--fold) ${b}% 100%)">${c.slice(0,2)}</div>`;}
+    return`<div><p class="label">プリフロップ・レンジ表：${s.spotLabel}</p><div class="grid">${cells}</div><div class="gridlegend"><span><i style="background:var(--brass)"></i>レイズ</span><span><i style="background:var(--mint)"></i>コール</span><span><i style="background:var(--fold)"></i>フォールド/チェック</span><span>白枠＝あなたのハンド</span></div></div>`;
+  }
+  if(!s.heat)return'';
+  ALL_CLS.forEach((c,k)=>{cells+=`<div class="${c===heroCls?'me':''}" style="background:color-mix(in srgb,var(--brass) ${Math.round(s.heat[k]*100)}%,var(--panel-2))">${c.slice(0,2)}</div>`;});
+  return`<div><p class="label">${s.mainOpp} の推定レンジ（濃いほど可能性が高い）</p><div class="grid">${cells}</div></div>`;
+}
+function situationHTML(s){
+  if(!s.seats)return'';
+  let rows='';
+  s.seats.forEach(q=>{rows+=`<span class="${q.hero?'h':''} ${q.inHand?'':'out'}">${q.pos}</span><span class="${q.hero?'h':''} ${q.inHand?'':'out'}">${q.name}</span><span class="${q.inHand?'':'out'}">${q.inHand?(q.bet>0?`ベット ${fmt(q.bet)}`:''):'フォールド'}</span><span class="${q.inHand?'':'out'}">${fmt(q.stack)}bb</span>`;});
+  const lg=(s.log||[]).map(l=>`<div class="${l.cls}">${l.t}</div>`).join('');
+  return`<div class="situation"><p class="label" style="margin:0">その時点の状況（ポット ${fmt(s.pot)}bb${s.toCall>0?` ・ コール額 ${fmt(s.toCall)}bb`:''}）</p><div class="seatrows">${rows}</div><details open><summary>ここまでのアクション</summary><div class="slog">${lg}</div></details></div>`;
+}
+function renderCoach(o){
+  o=o||{};const body=$('coachBody');
+  if(o.pending){
+    const p=P()[0];const{toCall}=heroOptions();selectedId=null;
+    body.innerHTML=`<p class="guide">あなたの番です（${posOf(0)}）。判断すると、GTOの推奨頻度と理由がここに表示されます。<br>${G.street===0&&G.heroRec?`状況：${G.heroRec.spot.label}`:`ハンド：${describe(p.hole,G.board)}`}${toCall>0?`<br>コールに必要な勝率は ${pctS(toCall/(potTotal()+toCall))} です。`:''}</p>`;
+    $('coachSub').textContent='行動待ち';renderHistory();return;
+  }
+  if(!o.snap){body.innerHTML=`<p class="guide">${G&&!$('playView').hidden?'カードが配られました。ほかのプレイヤーの行動を待っています。':'左で練習の設定を選んでスタートしてください。'}<br>あなたが判断するたびに、ここに評価（正確度と推定EVロス）が表示されます。過去の判断は下の「判断の履歴」からいつでも開けます。</p>`;$('coachSub').textContent='';return;}
+  const s=o.snap;const d=s.grade?s:null;
+  let h='';
+  if(d)h+=`<div class="verdict"><span class="grade ${d.grade[1]}">${d.grade[0]}</span><span class="you">あなた：<b>${d.label}</b></span><span class="score">${d.score}点 ・ <span class="evtag">${d.evLoss>0?'EVロス '+d.evLoss.toFixed(2)+'bb':'EVロスなし'}</span></span></div>`;
+  else h+=`<div class="verdict"><span class="grade hint">ヒント</span><span class="you">行動前の推奨です</span></div>`;
+  h+=`<div class="ctx"><span>ハンド #${s.handNo} ・ ${s.pos} ・ ${['プリフロップ','フロップ','ターン','リバー'][s.street]}</span><span class="cards">${s.hole.map(c=>cardHTML(c,'mini')).join('')}</span>${s.board.length?`<span>ボード</span><span class="cards">${s.board.map(c=>cardHTML(c,'mini')).join('')}</span>`:''}</div>`;
+  h+=`<div class="ctx">${s.street>0?`${s.desc} ／ ${s.texLabel}`:s.spotLabel}</div>`;
+  h+=mixHTML(s);
+  if(d&&d.sizeNote)h+=`<div class="sizenote">${d.sizeNote}</div>`;
+  h+=metricsHTML(s);
+  if(d&&d.evCall!=null)h+=`<div class="sizenote" style="background:var(--panel-2);border-color:var(--line)">簡易EV：コール <b>${d.evCall>=0?'+':''}${fmt(d.evCall)}bb</b> ／ フォールド 0bb${d.evLoss>0?`　→ 推定ロス ${fmt(d.evLoss)}bb`:''}</div>`;
+  h+=`<div><p class="label">解説</p><ul class="notes">${s.notes.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+  h+=gridHTML(s);
+  h+=situationHTML(s);
+  body.innerHTML=h;
+  selectedId=d?d.id:null;
+  $('coachSub').textContent=d?(G&&G.decisions.includes(d)&&!G.over?'このハンドの判断':'履歴を表示中'):'ヒント';
+  renderHistory();
+}
+const GCOL={best:'var(--g-best)',good:'var(--g-good)',inacc:'var(--g-inacc)',miss:'var(--g-miss)'};
+function renderHistory(){
+  const el=$('histList');
+  const items=HISTORY.filter(d=>histFilter==='all'||d.grade[1]==='miss'||d.grade[1]==='inacc');
+  if(!items.length){el.innerHTML=`<span class="empty">${HISTORY.length?'要復習の判断はありません':'まだ判断はありません。プレイすると、ここに全ての判断が残ります。'}</span>`;return;}
+  const groups=[];for(const d of items){let g=groups[groups.length-1];if(!g||g.handNo!==d.handNo){g={handNo:d.handNo,pos:d.pos,hole:d.hole,list:[]};groups.push(g);}g.list.push(d);}
+  el.innerHTML=groups.map(g=>`<div class="hgroup"><div class="hh"><b>ゲーム ${g.handNo}</b>${g.pos}<span class="cards" style="display:inline-flex;gap:2px">${g.hole.map(c=>cardHTML(c,'mini')).join('')}</span></div><div class="declist">${g.list.slice().reverse().map(d=>`<button class="dchip ${d.id===selectedId?'sel':''}" data-id="${d.id}"><i style="background:${GCOL[d.grade[1]]}"></i>${['PF','F','T','R'][d.street]}：${d.label}${d.evLoss>0.005?` <span class="evtag">-${d.evLoss.toFixed(2)}</span>`:''}</button>`).join('')}</div></div>`).join('');
+  el.querySelectorAll('.dchip').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(!d)return;renderCoach({snap:d});
+    if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});});
+}
+
+/* ================= settings & keys ================= */
+function syncBar(){$('optHint').checked=settings.hint;$('optReveal').checked=settings.reveal;$('optSpeed').value=settings.speed;}
+function bindSettings(){
+  syncBar();
+  $('optHint').onchange=e=>{settings.hint=e.target.checked;save();if(G&&!G.over&&!G.paused&&G.toAct===0)renderCoach(settings.hint?{snap:G.heroSnap,hint:true}:{pending:true});};
+  $('optReveal').onchange=e=>{settings.reveal=e.target.checked;save();if(G)renderTable();};
+  $('optSpeed').onchange=e=>{settings.speed=e.target.value;save();};
+  $('histFilt').querySelectorAll('button').forEach(b=>b.onclick=()=>{histFilter=b.dataset.f;$('histFilt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderHistory();});
+  $('endBtn').onclick=()=>{if(SES&&SES.games>0){SES.done=true;showSummary();}else showSetup();};
+  $('startBtn').onclick=startFromSetup;
+  document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const m=b.dataset.s;$('setStreets').querySelectorAll('input').forEach(x=>x.checked=m[+x.value]==='1');});
+}
+function showView(v){['setupView','playView','summaryView'].forEach(id=>$(id).hidden=id!==v);}
+function showSetup(){
+  clearTimeout(timer);if(G)G.over=true;showView('setupView');
+  $('setStreets').querySelectorAll('input').forEach(x=>x.checked=!!settings.streets[+x.value]);
+  $('setPos').querySelectorAll('input').forEach(x=>x.checked=settings.positions.includes(x.value));
+  $('setGames').querySelectorAll('input').forEach(x=>x.checked=+x.value===settings.games);
+  $('setHint').checked=settings.hint;$('setReveal').checked=settings.reveal;$('setSpeed').value=settings.speed;$('setupErr').textContent='';
+  renderStats();
+}
+function startFromSetup(){
+  const streets=[0,1,2,3].map(k=>$('setStreets').querySelector(`input[value="${k}"]`).checked);
+  const positions=[...$('setPos').querySelectorAll('input:checked')].map(x=>x.value);
+  const g=$('setGames').querySelector('input:checked');
+  if(!streets.some(Boolean)){$('setupErr').textContent='練習する場面を1つ以上選んでください。';return;}
+  if(!positions.length){$('setupErr').textContent='ポジションを1つ以上選んでください。';return;}
+  Object.assign(settings,{streets,positions,games:g?+g.value:50,hint:$('setHint').checked,reveal:$('setReveal').checked,speed:$('setSpeed').value});
+  save();syncBar();newSession();
+}
+function newSession(){
+  clearTimeout(timer);
+  SES={target:settings.games,games:0,dealt:0,skipped:0,decisions:0,scoreSum:0,evLoss:0,counts:{best:0,good:0,inacc:0,miss:0},byStreet:[0,1,2,3].map(()=>({n:0,sum:0,ev:0})),byPos:{},done:false,
+    streets:settings.streets.slice(),positions:settings.positions.slice()};
+  HISTORY=[];histSeq=0;selectedId=null;saveHistory();
+  G=null;showView('playView');renderHistory();newHand();
+}
+const STREET_JA=['プリフロップ','フロップ','ターン','リバー'];
+function showSummary(){
+  clearTimeout(timer);if(G)G.over=true;showView('summaryView');
+  const S=SES;const acc=S.decisions?S.scoreSum/S.decisions:0;const perG=S.games?S.evLoss/S.games:0;const tot=S.decisions||1;
+  const verdict=!S.decisions?'まだ判断がありません。':acc>=90?'GTOにかなり近いプレイです。細かいミックスとサイズ選択を磨きましょう。':acc>=75?'良好です。要復習の判断を見直して精度を上げましょう。':acc>=60?'改善の余地があります。EVロスの大きい判断から優先して見直しましょう。':'基本のレンジとポットオッズの確認から始めましょう。';
+  const gl=[['best','最善'],['good','良い'],['inacc','不正確'],['miss','ミス']];
+  const bar=gl.map(([k,l])=>S.counts[k]?`<div style="width:${S.counts[k]/tot*100}%;background:${GCOL[k]}">${S.counts[k]/tot>=0.08?`${l} ${S.counts[k]}`:''}</div>`:'').join('');
+  const row=(name,o)=>`<tr><td>${name}</td><td>${o.n}</td><td>${Math.round(o.sum/o.n)}%</td><td>${o.ev.toFixed(2)}</td><td>${(o.ev/o.n).toFixed(2)}</td></tr>`;
+  const head='<tr><th></th><th>判断</th><th>正確度</th><th>EVロス(bb)</th><th>1判断あたり</th></tr>';
+  const stRows=S.byStreet.map((o,k)=>o.n?row(STREET_JA[k],o):'').join('');
+  const posRows=POS.filter(p=>S.byPos[p]).sort((a,b)=>PF_ORDER[a]-PF_ORDER[b]).map(p=>row(p,S.byPos[p])).join('');
+  const worst=HISTORY.filter(d=>d.evLoss>0.005).sort((a,b)=>b.evLoss-a.evLoss).slice(0,8);
+  $('summaryView').innerHTML=`
+    <div><h2>セッション結果</h2><p class="hint2">${S.games}ゲーム ／ 判断 ${S.decisions}回 ／ 場面：${S.streets.map((v,k)=>v?STREET_JA[k]:'').filter(Boolean).join('・')} ／ ポジション：${S.positions.join('・')}</p></div>
+    <div class="big">
+      <div class="bigstat lead"><small>正確度</small><b>${S.decisions?Math.round(acc)+'%':'–'}</b><em>推奨頻度にどれだけ沿ったか</em></div>
+      <div class="bigstat"><small>推定EVロス 合計</small><b>${S.evLoss.toFixed(1)}</b><em>bb</em></div>
+      <div class="bigstat"><small>EVロス / ゲーム</small><b>${perG.toFixed(2)}</b><em>bb（100ゲームあたり ${(perG*100).toFixed(1)}bb）</em></div>
+      <div class="bigstat"><small>ミス</small><b>${S.counts.miss}</b><em>不正確 ${S.counts.inacc}</em></div>
+    </div>
+    <p class="verdict-line">${verdict}</p>
+    <div><h3>判断の内訳</h3><div class="gbar">${bar}</div></div>
+    <div class="two">
+      <div><h3>場面別</h3><div class="tblwrap"><table class="tbl">${head}${stRows}</table></div></div>
+      <div><h3>ポジション別</h3><div class="tblwrap"><table class="tbl">${head}${posRows}</table></div></div>
+    </div>
+    <div><h3>EVロスが大きかった判断</h3>${worst.length?`<div class="worst">${worst.map(d=>`<button data-id="${d.id}"><i style="background:${GCOL[d.grade[1]]}"></i>ゲーム ${d.handNo} ・ ${d.pos} ・ ${STREET_JA[d.street]}<span class="cards" style="display:inline-flex;gap:2px">${d.hole.map(c=>cardHTML(c,'mini')).join('')}</span>${d.label}<span class="ev">-${d.evLoss.toFixed(2)}bb</span></button>`).join('')}</div>`:'<p class="hint2">EVロスのある判断はありませんでした。</p>'}</div>
+    <p class="hint2">推定EVロスは簡易モデルによる目安です。コール/フォールドの判断はポットオッズとエクイティから、それ以外は推奨頻度からのずれとその場面で動くチップ量から見積もっています。</p>
+    <div class="startrow"><button class="btn btn-go btn-lg" id="againBtn">同じ設定でもう一度</button><button class="btn btn-ghost" id="setupBtn">設定を変更</button></div>`;
+  $('againBtn').onclick=newSession;$('setupBtn').onclick=showSetup;
+  $('summaryView').querySelectorAll('.worst button').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(d){renderCoach({snap:d});if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});}});
+  renderStats();renderHistory();
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase();
+  if(G&&G.paused&&!$('playView').hidden&&(k===' '||k==='enter'||k==='n')){e.preventDefault();continueGame();return;}
+  if(G&&G.over&&SES&&!$('playView').hidden&&(k==='n'||k===' ')){e.preventDefault();SES.done?showSummary():newHand();return;}
+  if(!G||G.over||G.toAct!==0)return;
+  const btn=k==='f'?document.querySelector('[data-a="fold"]'):k==='c'?document.querySelector('[data-a="call"],[data-a="check"]'):k==='r'?document.querySelector('[data-a="raise"]'):null;
+  if(btn)btn.click();
+});
+bindSettings();
+showSetup();
+renderCoach();
+renderHistory();
+</script>
