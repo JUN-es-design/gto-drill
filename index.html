@@ -257,6 +257,50 @@ legend{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;pa
 .log .st{color:var(--brass);margin-top:4px}
 .log .me{color:var(--ink)}
 .guide{font-size:12.5px;color:var(--muted);margin:0}
+.plain{display:flex;flex-direction:column;gap:12px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.pl-one{margin:0;font-size:14px;line-height:1.7}
+.pl-one b{color:var(--brass)}
+.pl-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.75}
+.pl-steps li::marker{color:var(--brass);font-family:var(--f-mono);font-weight:600}
+.pl-p{margin:0;font-size:13px;line-height:1.75}
+.pl-tip{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.7;border-left:3px solid var(--mint);padding:4px 0 4px 10px}
+.pl-tip b{font-size:11px;letter-spacing:.08em;color:var(--mint)}
+.pl-gloss summary,.pl-more summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:700}
+.pl-gloss dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;font-size:12px;line-height:1.6}
+.pl-gloss dt{color:var(--brass);font-weight:700}
+.pl-gloss dd{margin:0;color:var(--ink)}
+.pl-more{border-top:1px solid var(--line);padding-top:8px}
+.pl-more-in{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.review{display:flex;flex-direction:column;gap:20px;border:1px solid rgba(224,166,62,.35);border-radius:12px;padding:18px 18px 20px;background:rgba(224,166,62,.04)}
+.review h3{font-size:17px!important;margin:0!important}
+.review h4{font-family:var(--f-display);font-size:14px;margin:0 0 8px;color:var(--brass)}
+.rv-lead{margin:0;font-size:14px;line-height:1.85}
+.rv-list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.75}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:8px}
+.meter{background:var(--panel-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.meter .mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meter small{color:var(--muted);font-size:11px;line-height:1.5}
+.meter p{margin:2px 0 0;font-size:12.5px;line-height:1.7}
+.mt{font-size:11px;font-weight:700;padding:1px 9px;border-radius:999px;color:#0c1412}
+.mt.ok{background:var(--g-best)}.mt.hi,.mt.lo{background:var(--g-inacc)}
+.mrow{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:8px;font-size:11.5px;color:var(--muted)}
+.mrow b{font-family:var(--f-mono);color:var(--ink);text-align:right;font-weight:600}
+.mbar{height:8px;background:var(--room);border-radius:4px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--slate)}
+.mbar i.you{background:var(--brass)}
+.tends{display:flex;flex-direction:column;gap:12px}
+.tend{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--g-miss);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.75}
+.tend .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tend .th b{font-family:var(--f-display);font-size:15px}
+.tend .th span{font-family:var(--f-mono);font-size:12px;color:var(--g-miss)}
+.tend p{margin:0}
+.tend em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:1px}
+.tend ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.tend .tip{color:var(--mint);font-weight:700}
+.exs>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.exs button{font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:4px 8px;cursor:pointer}
+.exs button:hover{border-color:var(--brass)}
+.rv-q{border-top:1px solid var(--line);padding-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -634,7 +678,7 @@ function preflopSpot(i){
   }else if(R===3){
     if(i===G.pfRaisers[1]){key='vs4bet';label='自分の3ベットに4ベットが返ってきた';}else{key='cold_vs_4bet';label='4ベットまで進んだポット';}kind='vs4';
   }else{key='vs5bet';label='5ベット（ほぼオールイン）に直面';kind='vs5';}
-  return{key,chart:CH[key],label,kind,multi,pos};
+  return{key,chart:CH[key],label,kind,multi,pos,opPos:G.pfRaisers.length?posOf(G.pfRaisers[G.pfRaisers.length-1]):null};
 }
 function preflopRaiseSize(i){
   const p=P()[i],pos=posOf(i),R=G.pfRaises,maxTo=r1(p.stack+p.bet);let to;
@@ -808,8 +852,8 @@ function makeSnap(rec){
     texLabel:rec.tex?rec.tex.label:'',mainOpp:rec.mainOpp||'',mix:rec.mix,eqVs:rec.eqVs,
     log:G.log.map(l=>({t:l.t,cls:l.cls})),
     seats:P().map((q,k)=>({name:q.name,pos:posOf(k),stack:q.stack,bet:q.bet,inHand:q.inHand,hero:q.isHero}))};
-  if(rec.street===0){s.spotKey=rec.spot.key;s.spotLabel=rec.spot.label;s.multi=rec.spot.multi;}
-  else if(rec.oppRange)s.heat=heatOf(rec.oppRange,rec.board);
+  if(rec.street===0){s.spotKey=rec.spot.key;s.spotLabel=rec.spot.label;s.multi=rec.spot.multi;s.kind=rec.spot.kind;s.opPos=rec.spot.opPos;s.handCls=rec.cls;}
+  else{s.cat=rec.cls;if(rec.oppRange)s.heat=heatOf(rec.oppRange,rec.board);}
   return s;
 }
 function continueGame(){if(!G||!G.paused)return;G.paused=false;afterAction(0);}
@@ -988,10 +1032,8 @@ function renderCoach(o){
   h+=`<div class="ctx"><span>ハンド #${s.handNo} ・ ${s.pos} ・ ${['プリフロップ','フロップ','ターン','リバー'][s.street]}</span><span class="cards">${s.hole.map(c=>cardHTML(c,'mini')).join('')}</span>${s.board.length?`<span>ボード</span><span class="cards">${s.board.map(c=>cardHTML(c,'mini')).join('')}</span>`:''}</div>`;
   h+=`<div class="ctx">${s.street>0?`${s.desc} ／ ${s.texLabel}`:s.spotLabel}</div>`;
   h+=mixHTML(s);
-  if(d&&d.sizeNote)h+=`<div class="sizenote">${d.sizeNote}</div>`;
-  h+=metricsHTML(s);
-  if(d&&d.evCall!=null)h+=`<div class="sizenote" style="background:var(--panel-2);border-color:var(--line)">簡易EV：コール <b>${d.evCall>=0?'+':''}${fmt(d.evCall)}bb</b> ／ フォールド 0bb${d.evLoss>0?`　→ 推定ロス ${fmt(d.evLoss)}bb`:''}</div>`;
-  h+=`<div><p class="label">解説</p><ul class="notes">${s.notes.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+  h+=plainHTML(s,d);
+  h+=`<details class="pl-more"><summary>詳しいデータと理論（中級者向け）</summary><div class="pl-more-in">${metricsHTML(s)}${d&&d.evCall!=null?`<div class="sizenote" style="background:var(--panel-2);border-color:var(--line)">簡易EV：コール <b>${d.evCall>=0?'+':''}${fmt(d.evCall)}bb</b> ／ フォールド 0bb${d.evLoss>0?`　→ 推定ロス ${fmt(d.evLoss)}bb`:''}</div>`:''}<div><p class="label">理論メモ</p><ul class="notes">${s.notes.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></details>`;
   h+=gridHTML(s);
   h+=situationHTML(s);
   body.innerHTML=h;
@@ -999,6 +1041,490 @@ function renderCoach(o){
   $('coachSub').textContent=d?(G&&G.decisions.includes(d)&&!G.over?'このハンドの判断':'履歴を表示中'):'ヒント';
   renderHistory();
 }
+/* ================= やさしい解説（初級〜中級向け） ================= */
+const ACT_JA={fold:'フォールド',check:'チェック',call:'コール',raise:'レイズ'};
+const BEHIND={UTG:5,HJ:4,CO:3,BTN:2,SB:1,BB:0};
+function actJa(k,s){
+  if(k!=='raise')return ACT_JA[k]||k;
+  if(s.street>0)return s.toCall>0?'レイズ':'ベット';
+  return {rfi:'オープンレイズ',iso:'レイズ（アイソレーション）',bblimp:'レイズ',vsopen:'3ベット',cold3:'4ベット',vs3bet:'4ベット',vs4:'5ベット（オールイン）',vs5:'オールイン'}[s.kind]||'レイズ';
+}
+function topAct(f){let b='fold',v=-1;for(const k of['raise','call','check','fold'])if((f[k]||0)>v+1e-9){v=f[k]||0;b=k;}return b;}
+function gtoSentence(s){
+  const e=Object.entries(s.freqs).filter(([k,v])=>v>=0.05).sort((a,b)=>b[1]-a[1]);
+  if(!e.length)return'';
+  if(e[0][1]>=0.9)return`GTOでは<b>ほぼ毎回「${actJa(e[0][0],s)}」</b>（${pctS(e[0][1])}）を選ぶ場面です。`;
+  return`GTOでは${e.map(([k,v])=>`「${actJa(k,s)}」${pctS(v)}`).join('、')}と、<b>複数の行動を混ぜる</b>場面です。いちばん多いのは「${actJa(e[0][0],s)}」です。`;
+}
+function handTypeJa(c){
+  if(!c)return'';
+  const a=RANKS.indexOf(c[0]),b=RANKS.indexOf(c[1]),suited=c[2]==='s';
+  if(c.length===2)return a>=10?'最強クラスのポケットペア':a>=8?'強めのポケットペア':a>=4?'中くらいのポケットペア':'小さいポケットペア（フロップでスリーカードを狙うハンド）';
+  if(a===12&&b===11)return'エースキング（ペア以外で最強クラス）';
+  if(a===12)return suited?(b>=8?'強いスーテッドのエース':'スーテッドのエース（ナッツフラッシュを狙える）'):(b>=9?'強めのオフスートのエース':'キッカーの弱いオフスートのエース（強いエースに負けやすい）');
+  if(a>=8&&b>=8)return suited?'スーテッドのブロードウェイ（10以上のカード2枚・同じマーク）':'オフスートのブロードウェイ（10以上のカード2枚）';
+  const gap=a-b;
+  if(suited&&gap===1)return'スーテッドコネクター（ストレートとフラッシュの両方を狙える）';
+  if(suited&&gap<=3)return'すき間のあるスーテッドのハンド';
+  if(suited)return'スーテッドだが弱いハンド';
+  if(gap===1&&a>=6)return'オフスートのコネクター（つながっているが同じマークではない）';
+  return'オフスートの弱いハンド（参加しにくい）';
+}
+function nOppOf(s){return s.seats?s.seats.filter(q=>q.inHand&&!q.hero).length:1;}
+function pfSituationJa(s){
+  const op=s.opPos||'相手';
+  switch(s.kind){
+    case'rfi':{const n=BEHIND[s.pos];return`あなたより前の全員がフォールドしました。ここで<b>最初に参加するか（オープンレイズ）、降りるか</b>を決める場面です。あなたの後ろにはまだ<b>${n}人</b>残っています。${n>=4?'人数が多いので、その中の誰かが強いハンドを持っている可能性が高く、参加できるハンドは少なめです。':n<=2?'後ろの人数が少ないので、広い範囲のハンドでオープンできます。':'中くらいの範囲のハンドでオープンします。'}`;}
+    case'iso':return'前にリンプ（レイズせずBBと同じ額だけ払って参加）した人がいます。あなたは<b>大きめにレイズしてリンパーと1対1を狙うか、降りるか</b>を選びます。';
+    case'bblimp':return'あなたはBBで、すでに1bbを払っています。誰もレイズしていないので、<b>チェックすれば追加料金なしでフロップを見られます</b>。強いハンドならレイズしてポットを大きくします。';
+    case'vsopen':return`<b>${op}</b> がオープンレイズしてきました。あなたの選択肢は「3ベット（さらに大きくレイズ）」「コール」「フォールド」の3つです。${s.pos==='BB'?'BBはすでに1bbを払っているので、少ない追加額でコールできます。':s.pos==='SB'?'SBはフロップ以降ずっと先に行動する（不利な）ポジションなので、コールより「3ベットかフォールド」が中心です。':'あなたは相手より後に行動できるので、コールでも戦いやすい立場です。'}${s.multi?'すでにコールしている人もいるので、参加すると複数人でのポットになります。':''}`;
+    case'cold3':return'オープンレイズに対して、さらに3ベットが入りました。<b>2人とも強いハンドを持っている可能性が高い</b>場面で、あなたはまだ何も払っていません（またはブラインドのみ）。参加できるのは本当に強いハンドだけです。';
+    case'vs3bet':return`あなたのオープンレイズに対して、<b>${op}</b> が3ベット（リレイズ）してきました。相手のレンジ（持っていそうなハンドの範囲）はかなり強くなっています。${s.spotKey==='vs3bet_IP'?'あなたは相手より後に行動できるので、コールで戦えるハンドも比較的あります。':'あなたは相手より先に行動する不利なポジションなので、コールで続けるハンドは少なめです。'}`;
+    case'vs4':return'4ベットまで進んだポットです。相手のレンジは<b>最強クラスのハンドが中心</b>に絞られています。';
+    case'vs5':return'5ベット（ほぼオールイン）に直面しています。相手はほぼ最強クラスのハンドです。';
+  }
+  return s.spotLabel||'';
+}
+function potOddsJa(s){
+  if(!(s.toCall>0)||s.po==null)return'';
+  return`コールするには<b>${fmt(s.toCall)}bb</b>必要です。今のポットは${fmt(s.pot)}bbなので、「${fmt(s.toCall)}bb払って、合計${fmt(s.pot+s.toCall)}bbを取りに行く」ことになります。損をしないために必要な勝率は <b>${fmt(s.toCall)} ÷ ${fmt(s.pot+s.toCall)} ＝ 約${pctS(s.po)}</b> です（これを<b>ポットオッズ</b>と呼びます）。`;
+}
+function pfReasonJa(s){
+  const t=topAct(s.freqs),k=s.kind;
+  if(t==='raise'){
+    if(k==='rfi'||k==='iso')return'このハンドはオープンの基準を満たしています。自分からレイズすれば、後ろの全員が降りてブラインドを取れることもあり、コールされても主導権（次のストリートで先に攻める権利）を持って戦えます。';
+    if(k==='bblimp')return'リンパーのレンジは弱めなので、強いハンドはレイズしてポットを大きくします。';
+    if(PREMIUM.has(s.handCls))return'最強クラスのハンドなので、レイズでポットを大きくするのが一番もうかります。';
+    return'相手のレンジに対して有利なハンド、またはブラフのレイズに向いたハンド（相手の強いハンドを持ちにくくするカードを含むなど）なので、レイズで攻めます。';
+  }
+  if(t==='call')return'レイズするほど強くはありませんが、降りるには惜しい強さです。ポットオッズやポジションを活かして、コールで参加します。';
+  if(t==='check')return'誰もレイズしていないので、追加料金なしでフロップを見られます。ここでレイズするほど強くはないので、チェックで十分です。';
+  if(k==='rfi'||k==='iso')return'このポジションのオープン基準に届かないハンドです。後ろに残っている誰かが強いハンドを持っていると不利な戦いになるので、降りるのが一番損の少ない選択です。';
+  return'相手のレンジに対して不利で、参加しても損をしやすいハンドです。降りるのが一番損の少ない選択です。';
+}
+function pfSteps(s){
+  const st=[];
+  st.push(`<b>状況を確認</b>：${pfSituationJa(s)}`);
+  st.push(`<b>自分のハンド</b>：<b>${s.handCls}</b> は「${handTypeJa(s.handCls)}」です。`);
+  if(s.kind==='rfi'&&s.mix)st.push(`<b>基準を確認</b>：${s.pos} からオープンするのは、全ハンドのうち約<b>${pctS(s.mix.r)}</b>です。あなたのハンドがこの上位${pctS(s.mix.r)}に入るかどうかが判断基準です（下のレンジ表で色を確認できます）。`);
+  else if(s.toCall>0&&s.po!=null&&s.kind!=='rfi'&&s.kind!=='iso'){
+    let x=`<b>数字で考える</b>：${potOddsJa(s)}`;
+    if(s.eq!=null)x+=` あなたのハンドは、相手が持っていそうなハンド全体に対して約<b>${pctS(s.eq)}</b>勝てます。ただしプリフロップでは、この先ベットされて降りることもあり、勝率をすべて活かせるわけではありません。特にポジションが不利なときは、必要勝率ギリギリでは足りず、<b>余裕が必要</b>です。`;
+    st.push(x);
+  }
+  st.push(`<b>結論</b>：${gtoSentence(s)}${pfReasonJa(s)}`);
+  return st;
+}
+const CAT_JA={
+  value:'相手のレンジに対してかなり強いハンド（バリューを取れるハンド）',strong:'相手のレンジに対して十分に強いハンド',
+  combo:'今は完成していないが、当たれば強くなるカードがとても多いハンド（強いドロー）',draw:'今は弱いが、当たれば強くなるハンド（ドロー）',
+  call:'相手のレンジに対してそこそこ戦えるハンド',border:'勝てるかどうか五分五分の境界のハンド',weak:'相手のレンジに対して少し足りないハンド',fold:'相手のレンジに対して明らかに弱いハンド',
+  medium:'中くらいの強さのハンド',air:'ショーダウンではほとんど勝てないハンド'
+};
+function postSteps(s){
+  const st=[];const n=nOppOf(s);
+  let a=`<b>状況を確認</b>：${STREET_JA[s.street]}のボードは「${s.texLabel}」です。`;
+  a+=s.toCall>0?`相手が<b>${fmt(s.toCall)}bb</b>をベット（またはレイズ）してきました。あなたはコール・レイズ・フォールドを選びます。`:'まだ誰もベットしていません。あなたは<b>チェックかベット</b>を選べます。';
+  a+=s.ip?'あなたは相手より<b>後に行動できる有利なポジション（IP）</b>です。':'あなたは相手より<b>先に行動する不利なポジション（OOP）</b>です。';
+  if(n>=2)a+=`相手が${n}人残っているので、誰かが強いハンドを持っている可能性が高くなります。`;
+  st.push(a);
+  st.push(`<b>自分のハンド</b>：<b>${s.desc}</b>。これは${CAT_JA[s.cat]||'—'}です。相手がここまでのアクションから持っていそうなハンド全体（レンジ）に対して、約<b>${pctS(s.eq)}</b>勝てます。`);
+  if(s.toCall>0&&s.po!=null){
+    let x=`<b>数字で考える</b>：${potOddsJa(s)}`;
+    const adj=s.eqR!=null&&Math.abs(s.eqR-s.eq)>0.01;
+    const e=adj?s.eqR:s.eq;
+    if(adj)x+=` ${s.ip?'':'不利なポジションでは最後まで勝率を活かしきれないので、'}勝率は少し割り引いて<b>約${pctS(s.eqR)}</b>として考えます。`;
+    x+=` 勝率${pctS(e)} ${e>=s.po?'≧':'＜'} 必要勝率${pctS(s.po)} なので、${e>=s.po+0.05?'<b>コールしても利益が出る</b>状態です。':e>=s.po-0.04?'<b>ほぼ損得なし</b>の境界です。':'<b>このままでは勝率が足りません</b>。'}`;
+    if(s.cat==='draw'||s.cat==='combo')x+=' ただしドローは、当たったときに相手からさらにチップをもらえる（<b>インプライドオッズ</b>）ので、見た目の勝率より価値があります。';
+    st.push(x);
+  }else{
+    const p={value:'あなたのハンドは①に当てはまります。自分からベットして、弱いハンドからチップをもらいに行く場面です。',
+      draw:'あなたのハンドは今は弱いですが、当たれば強くなります。ベットすれば「相手が降りる」と「当たって勝つ」の2つの勝ち方ができます（<b>セミブラフ</b>）。',
+      medium:'あなたのハンドはどちらにも当てはまりにくい中くらいの強さです。ベットすると弱いハンドは降り、強いハンドにだけコールされがちなので、<b>チェックして安くショーダウンを目指す</b>のが基本です。',
+      air:'あなたのハンドはショーダウンではほとんど勝てません。ベットするなら②のブラフになりますが、ブラフは「相手が降りてくれる見込みがある時に、少しだけ」が原則です。'}[s.cat]||'';
+    st.push(`<b>ベットの目的で考える</b>：ベットする理由は2つだけです。①<b>バリュー</b>：自分より弱いハンドにコールしてもらう。②<b>ブラフ</b>：自分より強いハンドを降ろす。${p}`);
+  }
+  let c=`<b>結論</b>：${gtoSentence(s)}`;
+  if(s.freqs.raise>=0.2&&s.sizeKey)c+=({s33:' ベットするなら<b>小さめ（ポットの約1/3）</b>が推奨です。ドローが少ないボードで自分のレンジが有利なときは、小さいサイズで何度も打つのが効率的です。',
+    s75:' ベットするなら<b>大きめ（ポットの約3/4）</b>が推奨です。ドローが多いボードやターン以降は、相手に安くカードを見せないよう大きめに打ちます。',
+    s125:' ベットするなら<b>ポットより大きいオーバーベット</b>が推奨です。最強クラスのハンドを相手より多く持てる場面では、大きく打つほど強いハンドの価値が上がり、ブラフも効きやすくなります。',
+    x3:' レイズするなら<b>相手のベットの約3倍</b>が目安です。',allin:' この場面ではオールインのサイズになります。'})[s.sizeKey]||'';
+  st.push(c);
+  return st;
+}
+function choiceJa(s,d){
+  const f=s.freqs,mine=actJa(d.type,s),g=d.grade[1];
+  let t;
+  if(g==='best')t=`「${mine}」は、GTOがこの場面でいちばん多く選ぶ行動です。上の手順と同じ考え方で判断できていれば、似た場面でも正しく選べます。`;
+  else if(g==='good')t=`GTOでも「${mine}」を約${pctS(f[d.type]||0)}の割合で選びます。強さが境界にあるハンドは、1つの行動に決めず混ぜることで相手に読まれにくくなります。どちらを選んでも損はごくわずかです。`;
+  else{const tg=TAGS[mistakeTag(d)];const fr=f[d.type]||0;t=`${tg.short} ${fr<0.005?`GTOはこの場面で「${mine}」を選びません。`:`GTOがこの場面で「${mine}」を選ぶのは約${pctS(fr)}だけです。`}${d.evLoss>0.005?`この判断での推定損失は約<b>${d.evLoss.toFixed(2)}bb</b>です。`:''}`;}
+  if(d.sizeNote)t+=`<br>${d.sizeNote} ${TAGS.sizing.why}`;
+  return t;
+}
+function tipJa(s,d){
+  if(d&&d.grade&&(d.grade[1]==='miss'||d.grade[1]==='inacc'))return TAGS[mistakeTag(d)].tip;
+  if(s.street===0){
+    if(s.kind==='rfi')return'前のポジションほどタイト（参加するハンドを絞る）、後ろのポジション（CO・BTN）ほど広くオープンします。';
+    if(s.kind==='iso')return'リンパーがいたら「大きめにレイズかフォールド」。リンプでついていくのは基本なし。';
+    if(s.kind==='bblimp')return'BBでリンプされたら、強いハンドはレイズ、それ以外は無料でフロップを見る。';
+    if(s.kind==='vsopen')return s.pos==='BB'?'BBは割引価格で参加できる席。相手が後ろのポジションほど広く守ります。':'相手のオープンには「3ベットかフォールド」が基本。コールはポジションがあるときに、ペアやスーテッドなど伸びしろのあるハンドで。';
+    return'リレイズされたら相手のレンジは強い。「強そうなハンド」ではなく「本当に強いハンド」で続けます。';
+  }
+  if(s.toCall>0)return(s.cat==='draw'||s.cat==='combo')?'ドローは「アウツ×2」（次の1枚で当たる確率の目安％）で考える。フラッシュドローなら9枚×2＝約18%。':'ベットされたら、必要勝率（コール額÷（ポット＋コール額））と自分の勝率を比べる。怖さではなく数字で判断します。';
+  return{value:'強いハンドは自分から打つ。チェックは取れたはずのチップを捨てる行動です。',draw:'ドローは「降ろす」と「当てる」の2つの勝ち方を狙ってベットする候補です。',medium:'中くらいのハンドはチェックしてショーダウンを目指すのが基本です。',air:'ブラフは打てば良いのではなく、バリューベットとのバランスで少しだけ。'}[s.cat]||'自分のハンドを「強い・中くらい・弱い・ドロー」に分類してから行動を決めます。';
+}
+const GLOSS={
+  'bb':'ビッグブラインドの略。この練習ではすべての金額をbb単位で表します（全員100bbスタート）。',
+  'レンジ':'ある人が「この行動をするなら持っていそうなハンド」の全体。1つのハンドを当てるのではなく、範囲で考えます。',
+  'エクイティ':'今の時点で、相手のレンジに対して最後まで行ったときに勝てる確率。',
+  'ポットオッズ':'コールに必要な勝率。コール額 ÷（ポット＋コール額）で計算します。',
+  'MDF':'最低防衛頻度。相手のブラフを自動的にもうけさせないために、最低限続行すべき割合。',
+  'IP / OOP':'IP＝相手より後に行動できる（有利）。OOP＝先に行動しなければならない（不利）。',
+  'オープン':'前の全員が降りた状態で、最初にレイズして参加すること。',
+  'リンプ':'レイズせず、BBと同じ額だけ払って参加すること。GTOではほぼ使いません。',
+  '3ベット / 4ベット':'レイズに対するさらなるレイズ。オープンが2回目、3ベットが3回目のベットという数え方です。',
+  'ミックス戦略':'同じ状況・同じハンドでも、複数の行動を一定の割合で使い分けること。相手に読まれにくくなります。',
+  'バリューベット':'自分より弱いハンドにコールしてもらうためのベット。',
+  'ブラフ':'自分より強いハンドを降ろすためのベット。',
+  'セミブラフ':'今は弱いが当たれば強くなるハンド（ドロー）でのベット。降ろす・当てるの2つの勝ち方があります。',
+  'ドロー / アウツ':'あと1枚でストレートやフラッシュになるハンドがドロー。当たれば勝てるカードの枚数がアウツです。',
+  'ショーダウン':'最後までベットが終わり、手札を見せ合って勝敗を決めること。',
+  'ウェット / ドライ':'ウェット＝ドローがたくさんあるボード。ドライ＝ドローが少ないボード。'
+};
+function termsFor(s){
+  const t=['bb','レンジ','ミックス戦略'];
+  if(s.street===0){
+    if(s.kind==='rfi')t.push('オープン');
+    if(s.kind==='iso'||s.kind==='bblimp')t.push('リンプ');
+    if(['vsopen','cold3','vs3bet','vs4','vs5'].includes(s.kind))t.push('オープン','3ベット / 4ベット');
+    if(s.toCall>0&&s.po!=null&&s.kind!=='rfi')t.push('ポットオッズ','エクイティ');
+  }else{
+    t.push('エクイティ','IP / OOP','ウェット / ドライ');
+    if(s.toCall>0)t.push('ポットオッズ','MDF');
+    if(s.cat==='draw'||s.cat==='combo')t.push('ドロー / アウツ','セミブラフ');
+    if(s.cat==='value'||s.cat==='strong')t.push('バリューベット');
+    if(s.cat==='air')t.push('ブラフ');
+    if(s.cat==='medium')t.push('ショーダウン');
+  }
+  return[...new Set(t)];
+}
+function plainHTML(s,d){
+  if(!s.freqs)return'';
+  if(s.street===0&&!s.handCls)s.handCls=clsOf(s.hole[0],s.hole[1]);
+  const top=topAct(s.freqs);let one;
+  if(d){const g=d.grade[1],mine=actJa(d.type,s);
+    if(g==='best')one=`「${mine}」は<b>正解</b>です。GTOでもこの場面の中心となる選択です。`;
+    else if(g==='good')one=`「${mine}」も<b>アリ</b>です。GTOでも一定の割合で選びます。ただ、いちばん多いのは「${actJa(top,s)}」です。`;
+    else one=`この場面は「<b>${actJa(top,s)}</b>」が基本です。あなたの「${mine}」は、<b>${TAGS[mistakeTag(d)].name}</b>というタイプのミスです。`;
+  }else one=gtoSentence(s);
+  const steps=s.street===0?pfSteps(s):postSteps(s);
+  let h=`<div class="plain"><p class="pl-one">${one}</p>`;
+  h+=`<div><p class="label">考え方の手順</p><ol class="pl-steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+  if(d)h+=`<div><p class="label">あなたの選択について</p><p class="pl-p">${choiceJa(s,d)}</p></div>`;
+  h+=`<div class="pl-tip"><b>覚えておくポイント</b><span>${tipJa(s,d)}</span></div>`;
+  h+=`<details class="pl-gloss"><summary>この解説に出てくる用語</summary><dl>${termsFor(s).map(t=>`<dt>${t}</dt><dd>${GLOSS[t]}</dd>`).join('')}</dl></details>`;
+  return h+'</div>';
+}
+
+/* ================= ミスのタイプ分類 ================= */
+function mistakeTag(d){
+  const f=d.freqs||{},t=d.type,top=topAct(f);
+  if(t===top&&d.sizeNote)return'sizing';
+  if(d.street===0){
+    const k=d.kind,cls=d.handCls||clsOf(d.hole[0],d.hole[1]);
+    if(k==='rfi'||k==='iso'){if(t==='fold')return'pf_tight';if(t==='call')return'pf_limp';if(t==='raise')return'pf_loose';}
+    if(k==='bblimp'){if(t==='raise')return'pf_overaggr';return'pf_passive_value';}
+    if(k==='vsopen'){if(t==='fold')return d.pos==='BB'?'pf_bb_underdefend':'pf_overfold';if(t==='call')return top==='raise'?'pf_passive_value':'pf_overcall';if(t==='raise')return'pf_overaggr';}
+    if(k==='cold3'||k==='vs3bet'||k==='vs4'||k==='vs5'){if(t==='fold')return PREMIUM.has(cls)?'pf_premium_fold':'pf_overfold_3bet';if(t==='call')return top==='raise'?'pf_passive_value':'pf_overcall_3bet';if(t==='raise')return'pf_overaggr';}
+    if(t==='check'&&top==='raise')return'pf_passive_value';
+    return'other';
+  }
+  const c=d.cat;
+  if(d.toCall>0){
+    if(t==='fold')return(c==='draw'||c==='combo')?'draw_fold':'post_overfold';
+    if(t==='call')return top==='raise'?'post_slowplay':'post_overcall';
+    if(t==='raise')return(c==='weak'||c==='fold'||c==='border')?'post_bluffraise':'post_overraise';
+  }else{
+    if(t==='check')return c==='value'?'missed_value':c==='draw'?'missed_semibluff':c==='air'?'underbluff':'passive_other';
+    if(t==='raise')return c==='medium'?'bet_medium':c==='air'?'overbluff':'bet_other';
+  }
+  return'other';
+}
+function openRatesJa(){return['UTG','HJ','CO','BTN','SB'].map(p=>`${p} 約${pctS(spotMix({chart:CH['RFI_'+p]}).r)}`).join('、');}
+const TAGS={
+ pf_loose:{name:'オープンが広すぎる',
+  short:'このポジションでは、参加の基準に届かないハンドでレイズしています。後ろに残っている人の誰かが強いハンドを持っていると、不利な状態でポットが大きくなります。',
+  trait:'前の人が全員降りた場面で、オープンの基準に届かないハンドでも参加してしまう傾向があります。特に前のポジション（UTG・HJ）でこれが出ると損が大きくなります。',
+  why:'後ろに残っている人数が多いほど、誰かが強いハンドを持っている確率は上がります。弱いハンドでオープンすると、3ベットされて降りる（オープンした分を失う）か、コールされて不利なフロップ以降を戦うことになります。',
+  fix:()=>[`ポジションごとのオープン率の目安を覚えましょう（このツールのレンジ表では ${openRatesJa()}）。`,'オープンの前に「後ろに何人残っているか」を数えます。人数が多いほど厳しく選びます。','オフスートの弱いエース（A2o〜A9o）や、つながっていないオフスートのハンドは、前のポジションではまず降ります。','迷ったハンドは、解説欄のレンジ表で色を確認する習慣をつけましょう。'],
+  tip:'オープンの基準はポジションで変わる。前ほどタイト、後ろほど広く。',
+  drill:'設定で「プリフロップのみ」＋ポジション「UTG・HJ」だけを選び、オープンの基準を体で覚える。'},
+ pf_tight:{name:'オープンが狭すぎる',
+  short:'このハンドは、このポジションならオープンして利益が出るハンドです。降りると、取れたはずのブラインドや有利なポットを逃します。',
+  trait:'自分が最初に参加できる場面で、オープンすべきハンドを降りる傾向があります。CO・BTN・SBなど後ろのポジションで特に起きやすいミスです。',
+  why:'後ろのポジションでは残っている相手が少ないので、そこそこのハンドでもオープンするだけでブラインドを取れることが多く、コールされてもポジションの有利で戦えます。降りすぎると、毎周ブラインドを払うだけになり、長い目で見ると確実に損をします。',
+  fix:()=>[`ポジションごとのオープン率を覚えましょう（${openRatesJa()}）。BTNは最も有利な席で、かなり広くオープンします。`,'スーテッドのハンド、ポケットペア、エースを含むハンドは、後ろのポジションでは基本的にオープン候補です。','「このハンドで勝てるか」ではなく、「全員降りてくれる確率」＋「コールされてもポジションを活かして戦えるか」で考えます。'],
+  tip:'後ろのポジションのオープンは「ブラインドを取りに行く」行動。完璧なハンドを待たない。',
+  drill:'「プリフロップのみ」＋ポジション「CO・BTN・SB」で、広いオープンに慣れる。'},
+ pf_limp:{name:'リンプ（コールだけで参加）',
+  short:'誰もレイズしていない場面で、コールだけで参加（リンプ）しています。GTOでは、参加するならレイズ、しないならフォールドが基本です。',
+  trait:'最初に参加するとき、レイズせずにBBと同じ額だけ払って参加（リンプ）する傾向があります。',
+  why:'リンプすると、①ブラインドを降ろして取るチャンスを失い、②後ろの人に安く参加され、③さらにレイズされると不利な状態で降りるかコールするかを迫られます。主導権がないため、フロップ以降もベットで勝つのが難しくなります。',
+  fix:()=>['最初に参加するときは「レイズかフォールド」の2択にします。','リンパーがいる場合は、大きめ（4bb＋リンパー1人につき1bb）にレイズして1対1を狙います（アイソレーション）。','「とりあえず安く見たい」と感じたハンドは、基本的にフォールドすべきハンドだと考えます。'],
+  tip:'最初に参加するなら「レイズかフォールド」。リンプは選択肢に入れない。',
+  drill:'「プリフロップのみ」で、オープン判断を「レイズかフォールド」の2択で繰り返す。'},
+ pf_overcall:{name:'相手のレイズにコールしすぎ',
+  short:'相手のオープンにコールするには弱いハンドです。相手のレンジに対して不利なうえ、後でベットされて降りることも多く、払った分を取り返しにくくなります。',
+  trait:'相手がレイズしてきたとき、降りるべき弱いハンドでもコールでついていく傾向（いわゆる「見たがり」）があります。',
+  why:'オープンしてくる相手のレンジは、平均より強いハンドの集まりです。そこに弱いハンドでコールすると、フロップで当たっても相手の方が強いことが多く、「当たったのに負ける」形でまとまった額を失います。後ろのブラインドに3ベットされると、コールした分も失います。',
+  fix:()=>['相手のオープンには、まず「3ベットかフォールド」を考え、コールはポジションがあるときに絞ります。','コールするなら、ペアやスーテッドのハンドなど「フロップで大きく伸びる可能性があるハンド」を優先します。','オフスートの弱いハンド（K8o、Q9o、J7oなど）は、相手がレイズしたら基本的に降ります。','相手のポジションも見ます。UTGのオープンはとても強いレンジ、BTNのオープンは広いレンジです。'],
+  tip:'相手がレイズしたら、そのレンジは強い。参加の基準を一段上げる。',
+  drill:'「プリフロップのみ」＋ポジション「HJ・CO・BTN」で、相手のオープンへの対応を練習する。'},
+ pf_overfold:{name:'相手のレイズに降りすぎ',
+  short:'このハンドは、相手のオープンに対して続行（コールまたは3ベット）して利益が出るハンドです。降りすぎると、相手はどんなハンドでも気軽にレイズして利益を得られます。',
+  trait:'相手がオープンしてきたとき、続行できるハンドまで降りてしまう傾向があります。',
+  why:'相手（特にCO・BTN・SB）は広い範囲のハンドでオープンしてきます。降りすぎると、相手のオープンが毎回もうかる状態になってしまいます。ポジションがあるときは、続行したあとも有利に戦えます。',
+  fix:()=>['相手のポジションでレンジの広さを判断します。後ろのポジションからのオープンほど、こちらも広く戦えます。','スーテッドのブロードウェイ（KQs、QJsなど）、中くらいのペア、スーテッドのエースは続行候補です。','A5s・A4sのようなハンドは3ベットのブラフに向いています（Aを持っているので、相手がAA・AKを持っている確率が下がり、当たればストレートやナッツフラッシュも狙えます）。'],
+  tip:'相手のレイズが広いほど、こちらも広く守る。',
+  drill:'「プリフロップのみ」で、相手のオープンへの判断を繰り返す。'},
+ pf_bb_underdefend:{name:'BBで降りすぎ',
+  short:'BBはすでに1bbを払っているので、少ない追加額でコールでき、ポットオッズがとても良いポジションです。このハンドは守る（コールか3ベット）べきハンドです。',
+  trait:'BBで相手のオープンに直面したとき、守るべきハンドまで降りています。BBは最も広く守るべきポジションです。',
+  why:'BBはすでに1bbを払っているので、例えば2.5bbのオープンには追加1.5bbで、合計5.5bbのポットを取り合えます。必要勝率は約27%しかありません。この好条件を捨てると、相手はBTNやCOからどんなハンドでもオープンして利益を得られるようになります。',
+  fix:()=>['BBでは「降りる理由があるときだけ降りる」くらいの意識でちょうど良いです。','スーテッドのハンドはほとんど守ります。オフスートでも、つながったハンドや絵札を含むハンドは守る候補です。','相手が後ろのポジション（BTN・SB）ほど、さらに広く守ります。','ただしポジションは不利なので、つながりもない弱いオフスート（72o、93oなど）は降ります。'],
+  tip:'BBは割引価格で参加できる席。相手が後ろのポジションほど広く守る。',
+  drill:'「プリフロップのみ」＋ポジション「BB」だけで、ディフェンスを集中練習する。'},
+ pf_passive_value:{name:'強いハンドでレイズしない',
+  short:'このハンドはレイズ（3ベット）してポットを大きくするべき強さです。コールやチェックで済ませると、強いハンドの価値を十分に引き出せません。',
+  trait:'強いハンドを持っているのに、レイズせずコールで様子を見る（受け身になる）傾向があります。',
+  why:'強いハンドの利益は、ポットが大きくなるほど増えます。コールで済ませるとポットは小さいままで、後ろの人にも安く参加させてしまいます。また、強いハンドでレイズしないと、ブラフのレイズとのバランスが崩れ、レンジ全体が読まれやすくなります。',
+  fix:()=>['QQ以上、AK、強いスーテッドのエースなどは、相手のオープンに対して3ベットが基本です。','「レイズして相手が降りたらもったいない」と考えすぎないこと。降りてもポットは取れ、コールされればより大きなポットを有利に戦えます。','強いハンドを持ったら「どうすればポットを大きくできるか」を考える癖をつけます。'],
+  tip:'強いハンドはレイズでポットを大きくする。コールはチャンスを小さくする。',
+  drill:'「プリフロップのみ」で、3ベットすべき強いハンドを見逃さない練習をする。'},
+ pf_overaggr:{name:'レイズ・3ベットが多すぎる',
+  short:'このハンドは、ここでレイズするほどの強さもブラフとしての適性もありません。レイズすると、強いハンドにだけ続けられ、降りてくれる弱いハンドからの利益は小さくなります。',
+  trait:'レイズや3ベットを、それに適していないハンドでも打ってしまう傾向があります。',
+  why:'リレイズされた相手は、弱いハンドを降りて強いハンドだけで続けてきます。ブラフのレイズには「降りてもらえる確率」と「続けられてもまだ勝てる可能性」の両方が必要です。どちらも低いハンドでレイズすると、大きな額を失います。',
+  fix:()=>['3ベットのブラフには、A5s・A4sのような「相手の強いハンドを持ちにくくするカード＋当たれば強い」ハンドを選びます。','オフスートの弱いハンドでのレイズはやめます。','攻撃は回数より「どのハンドで打つか」が大事です。'],
+  tip:'ブラフのレイズは「どのハンドで打つか」が重要。適当なハンドで打たない。',
+  drill:'「プリフロップのみ」で練習し、ヒント表示をオンにしてレイズするハンドの共通点を確認する。'},
+ pf_overfold_3bet:{name:'リレイズされると降りすぎ',
+  short:'このハンドは、リレイズされても続行できる強さがあります。降りるとオープンした額を失い、相手のリレイズが常にもうかる状態になります。',
+  trait:'3ベット・4ベットされたときに、続行できるハンドまで降りる傾向があります。',
+  why:'相手のリレイズにはブラフも含まれています。降りすぎると、相手はどんなハンドでもリレイズすれば利益が出るようになります。ポジションがあるときは、コールしてフロップを戦える範囲がさらに広がります。',
+  fix:()=>['自分がオープンしたレンジのうち上位（だいたい3〜4割）は、3ベットされても続行するのが目安です。','ポジションがあるときは、スーテッドのブロードウェイや中くらいのペアをコールで続行します。','強いハンドは4ベットで打ち返します。'],
+  tip:'リレイズされても、自分のレンジの上位は続行する。',
+  drill:'「プリフロップのみ」で、3ベットへの対応を練習する。'},
+ pf_overcall_3bet:{name:'リレイズにコールしすぎ',
+  short:'リレイズしてきた相手のレンジはとても強く絞られています。このハンドで続行すると、不利な状況で大きなポットを戦うことになります。',
+  trait:'リレイズされたときに、続行するには弱いハンドでもついていく傾向があります。',
+  why:'3ベット・4ベットのポットは大きくなりやすく、1回のミスが大きな損失になります。特に「同じカードを持っていてキッカーで負ける（ドミネートされる）」ハンドが危険です（例：AJ 対 AK、KQ 対 AK）。',
+  fix:()=>['リレイズされたら、まず「相手のレンジに対して不利になっていないか」を考えます。','オフスートのAJ・KQのような「強そうだけど、もっと強いハンドに負けやすい」ハンドは特に注意します。','ポジションがないときは、続行するハンドをさらに絞ります。'],
+  tip:'リレイズされたら相手は強い。「強そうなハンド」ではなく「本当に強いハンド」で続ける。',
+  drill:'「プリフロップのみ」で、3ベット以降の場面を練習する。'},
+ pf_premium_fold:{name:'最強クラスのハンドを降りる',
+  short:'このハンドは最強クラスで、リレイズされても続行（多くはさらにレイズ）すべきハンドです。降りるのは大きな損失です。',
+  trait:'大きなポットになるのを怖がって、最強クラスのハンドでも降りてしまう傾向があります。',
+  why:'QQ以上やAKは、相手がどれだけ強いレンジでも互角以上に戦える数少ないハンドです。ここで降りると、相手のどんなリレイズも利益になり、こちらは最も稼げるチャンスを捨てることになります。',
+  fix:()=>['100bbのゲームでは、QQ・KK・AA・AKはリレイズに対して基本的に降りないと決めておきます。','「大きなポットが怖い」と感じたら、それは強いハンドで一番もうかる場面だと考え直します。'],
+  tip:'最強クラスのハンドは、大きなポットを作るためのハンド。',
+  drill:'「プリフロップのみ」で数をこなし、強いハンドで迷わない感覚をつける。'},
+ post_overfold:{name:'ベットされると降りすぎる',
+  short:'このハンドは、ポットオッズから見てコールして利益が出る強さです。降りすぎると、相手はブラフで簡単に利益を出せます。',
+  trait:'フロップ以降でベットされると、続行できるハンドでも降りる傾向があります。',
+  why:'相手のベットにはブラフも混ざっています。例えば相手がポットの半分をベットしたら、こちらはレンジの約67%以上で続行しないと、相手はどんなハンドでベットしてももうかってしまいます（これがMDF＝最低防衛頻度）。降りすぎるプレイヤーは、相手にとって一番楽な相手です。',
+  fix:()=>['ベットされたら、まず必要勝率を計算します：コール額 ÷（ポット＋コール額）。','自分の勝率がそれを上回っているなら、基本はコールです。','「負けているかも」ではなく、「この値段に対して勝率は足りているか」で考えます。','ワンペアやドローは、相手の小さめのベットに対しては多くの場合続行できます。'],
+  tip:'ベットされたら、怖さではなく必要勝率で判断する。',
+  drill:'「フロップ以降」を選び、ベットされたときの判断を練習する。'},
+ draw_fold:{name:'ドローをすぐ諦める',
+  short:'ドローは今の勝率だけでなく、当たったときに相手からさらにチップをもらえる（インプライドオッズ）ので、見た目の勝率より価値があります。ここは続行が推奨です。',
+  trait:'フラッシュドローやストレートドローを持っているときに、ベットされるとすぐ降りる傾向があります。',
+  why:'ドローは「まだ完成していない」だけで、勝つ可能性は十分あります。例えばフロップのフラッシュドローは、リバーまでに完成する確率が約35%あります。完成したときは大きく勝てるので、ポットオッズが少し足りなくても続行する価値があります。',
+  fix:()=>['アウツ（当たれば勝てるカードの枚数）を数えます：フラッシュドロー9枚、両面のストレートドロー8枚、ガットショット4枚。','「アウツ×2」が次の1枚で当たる確率の目安（%）、フロップから2枚見られるなら「アウツ×4」が目安です。','フラッシュドロー＋ストレートドローのような強いドローは、コールだけでなくレイズ（セミブラフ）も選択肢です。'],
+  tip:'アウツ×2（次の1枚）／×4（2枚）で、当たる確率の目安が分かる。',
+  drill:'「フロップ」「ターン」を選んで、ドローの判断を繰り返す。'},
+ post_overcall:{name:'ベットにコールしすぎ',
+  short:'このハンドは、必要勝率に対して勝率が足りていません。コールを続けると、相手のバリューベットにチップを払い続けることになります。',
+  trait:'勝率が足りないのにコールしてしまう傾向があります（「ブラフかもしれない」と考えて払ってしまう）。',
+  why:'ベットしてくる相手のレンジは、ブラフよりバリュー（強いハンド）の方が多いのが普通です。ターン・リバーと大きなベットが続くほど、強いハンドの割合は上がります。勝率が足りないコールは、1回は小さくても積み重なると大きな損失になります。',
+  fix:()=>['コールする前に、相手が「バリューで打つハンド」と「ブラフで打つハンド」をそれぞれ想像します。','必要勝率を計算し、勝率が明らかに足りなければ降ります。','ワンペアで大きなベットに何度もコールする場面は特に慎重に。','「ブラフかもしれない」はコールの理由になりません。「ブラフの割合が十分にあるか」が理由になります。'],
+  tip:'「ブラフかも」ではコールしない。必要勝率に届いているかで決める。',
+  drill:'「ターン」「リバー」を選んで、大きなベットへの判断を練習する。'},
+ post_slowplay:{name:'強いハンドでレイズしない',
+  short:'このハンドはとても強いので、レイズしてポットを大きくするのが推奨です。コールだけだと、本来取れたはずのチップを取り逃します。',
+  trait:'強いハンドを持っているときに、相手に降りられるのを恐れてコールで済ませる（スロープレイ）傾向があります。',
+  why:'相手がベットしているということは、相手にもそこそこのハンドがあるか、ブラフです。強いハンドでレイズすれば、相手の中くらいのハンドからさらにチップを取れます。ドローの多いボードでコールで済ませると、相手に安くドローを引かせてしまいます。',
+  fix:()=>['ナッツに近いハンドでベットされたら、「レイズすると相手のどのハンドがコールしてくれるか」を考えます。','ドローの多いボード（ウェット）では特に、強いハンドは早めにレイズします。','たまにコールを混ぜるのは問題ありませんが、基本はレイズです。'],
+  tip:'強いハンドはレイズで価値を取る。ウェットなボードでは特に早めに。',
+  drill:'「フロップ以降」で、強いハンドを持ったときの判断を意識して練習する。'},
+ post_overraise:{name:'中くらいのハンドでレイズしすぎ',
+  short:'このハンドは、レイズするほどの強さがありません。レイズすると、相手の弱いハンドは降り、強いハンドにだけ続けられてしまいます。',
+  trait:'そこそこのハンドで、ベットに対してレイズを返してしまう傾向があります。',
+  why:'レイズされて相手が続けてくるのは、こちらより強いハンドが中心です。中くらいのハンドの役割は、コールで相手のブラフに勝つことです。レイズすると、負けている相手とだけ大きなポットを戦うことになります。',
+  fix:()=>['レイズする前に「レイズしたら、相手のどのハンドがコールしてくれるか」を考えます。','その答えが「自分より強いハンドばかり」なら、レイズではなくコールにします。'],
+  tip:'レイズは「より弱いハンドにコールしてもらえる」ときか、明確なブラフのときだけ。',
+  drill:'「フロップ以降」で、ベットされたときの対応を練習する。'},
+ post_bluffraise:{name:'弱いハンドで無理にレイズ',
+  short:'このハンドは勝率が低く、ドローなどの伸びしろもないため、ブラフのレイズにも向いていません。基本は降りる場面です。',
+  trait:'負けていると感じたときに、レイズで相手を降ろそうとする傾向があります。',
+  why:'ブラフのレイズは、降りてもらえなかったときに大きく失います。GTOでブラフのレイズに使うのは、ドローなど「コールされても当たれば勝てる」ハンドが中心です。何もないハンドでのレイズは、リスクに見合いません。',
+  fix:()=>['ブラフのレイズは、ドロー（セミブラフ）で行います。','何もないハンドでベットされたら、基本は降ります。'],
+  tip:'レイズでブラフするなら、伸びしろ（ドロー）のあるハンドで。',
+  drill:'「フロップ」「ターン」を選んで、ドローと何もないハンドの区別を練習する。'},
+ missed_value:{name:'バリューベットの取り逃し',
+  short:'このハンドは相手のレンジに大きく勝っています。自分からベットすれば、相手のより弱いハンドからチップをもらえます。チェックすると、そのチャンスを逃します。',
+  trait:'強いハンドを持っているのに、自分からベットせずにチェックする傾向があります。',
+  why:'ポーカーの利益の大部分は、強いハンドで「より弱いハンドにコールしてもらう」ことから生まれます。チェックすると相手もチェックで返してきて、1回分のベットを丸ごと取り損ねることがよくあります。',
+  fix:()=>['強いハンドを持ったら「相手のどんなハンドがコールしてくれるか」を考え、それが多いならベットします。','相手が降りることを怖がりすぎないこと。降りられても損はなく、コールされれば利益です。','リバーで強いハンドなら、大きめのサイズでも相手の中くらいのハンドはコールしてくることがあります。'],
+  tip:'強いハンドは自分から打つ。チェックは取れたはずのチップを捨てる行動。',
+  drill:'「フロップ以降」で、チェックで回ってきたときの判断を練習する。'},
+ missed_semibluff:{name:'ドローでベットしない',
+  short:'ドローはベット（セミブラフ）に向いています。相手が降りればその場でポットを取れ、コールされても当たれば勝てるので、勝ち方が2つあります。',
+  trait:'ドローを持っているときに、チェックして無料で次のカードを見ようとする傾向があります。',
+  why:'チェックすると、ドローが当たらない限りポットを取れません。ベットすれば「相手がその場で降りる」というもう1つの勝ち方が生まれます。強いハンドと同じようにベットすることで、こちらのベットも読まれにくくなります。',
+  fix:()=>['フラッシュドローや両面のストレートドローは、自分からベットする候補です。','特に、前のストリートで自分がレイズ・ベットしていた（主導権がある）ときは積極的に打ちます。'],
+  tip:'ドローは「降ろす」と「当てる」の2つの勝ち方を狙う。',
+  drill:'「フロップ」「ターン」で、ドローを持ったときの判断を練習する。'},
+ underbluff:{name:'ブラフが少なすぎる',
+  short:'このハンドはショーダウンで勝てる見込みがほとんどないので、一定の割合でブラフに使うのが推奨です。',
+  trait:'勝ち目のないハンドでは、いつも諦めてチェックする傾向があります。',
+  why:'ブラフをまったくしないと、あなたがベットしたときは常に強いハンドだと読まれ、強いハンドで打ってもコールしてもらえなくなります。ブラフは単独でもうけるためだけでなく、バリューベットを機能させるためにも必要です。',
+  fix:()=>['ブラフには「ショーダウンでは勝てないハンド」の中から、相手の強いハンドを持ちにくくするカード（ブロッカー）を持つものを選びます。','ブラフの量はバリューベットより少なめです（リバーでポットと同じ額を打つなら、バリュー2：ブラフ1くらいが目安）。'],
+  tip:'ブラフはバリューベットを機能させるための必要経費。少しだけ混ぜる。',
+  drill:'「リバー」を選んで、ベットするかどうかの判断を練習する。'},
+ passive_other:{name:'ベットすべき場面でチェック',
+  short:'この場面ではベットが推奨です。レンジ全体が有利なときは、高い頻度でベットしてプレッシャーをかけるのが効果的です。',
+  trait:'ベットが推奨される場面で、チェックを選ぶ傾向があります。',
+  why:'ボードが自分のレンジに有利なとき（例：自分がプリフロップでレイズしていて、高いカードが落ちたボード）は、相手は多くのハンドで降りざるを得ません。チェックすると、そのアドバンテージを活かせません。',
+  fix:()=>['ボードを見たら「このボードはどちらのレンジに有利か」を考えます。','自分が有利なら、小さめのサイズで頻繁にベットします。'],
+  tip:'自分のレンジに有利なボードでは、積極的にベットする。',
+  drill:'「フロップ」を選んで、プリフロップでレイズした側のベット（cベット）の判断を練習する。'},
+ bet_medium:{name:'中くらいのハンドでベットしすぎ',
+  short:'中くらいの強さのハンドは、ベットすると弱いハンドは降り、強いハンドにだけコールされがちです。チェックしてショーダウンを目指すのが基本です。',
+  trait:'そこそこのハンド（ミドルペアなど）で、自分からベットしてしまう傾向があります。',
+  why:'ベットが利益になるのは「弱いハンドにコールしてもらえる（バリュー）」か「強いハンドを降ろせる（ブラフ）」ときです。中くらいのハンドはどちらも起こりにくく、ベットしてレイズされると降りるしかなくなります。チェックすれば相手のブラフを誘いつつ、安くショーダウンまで行けます。',
+  fix:()=>['ベットする前に、自分のハンドを「強い（バリュー）」「中くらい」「弱い（ブラフ候補）」に分類します。','中くらいなら基本はチェック。相手のベットには、サイズとポットオッズを見てコールかフォールドを決めます。'],
+  tip:'ベットは「バリュー」か「ブラフ」のどちらか。中くらいのハンドはチェック。',
+  drill:'「フロップ以降」で、チェックで回ってきたときの判断を練習する。'},
+ overbluff:{name:'ブラフが多すぎる',
+  short:'このハンドは勝ち目が薄く、この場面ではブラフとしてもベットに向いていません。チェックして諦めるのが推奨です。',
+  trait:'勝ち目のないハンドで、ブラフを打ちすぎる傾向があります。',
+  why:'ブラフは、相手が降りる確率が十分高いときだけ利益になります。相手のレンジが強い場面や、複数人が残っている場面では、降りてもらえる確率が低く、ブラフは損になります。',
+  fix:()=>['ブラフを打つ前に「このベットで、相手はどのハンドを降りるか」を考えます。','相手のレンジの方が強い場面（相手に主導権がある、相手に有利なボード）ではブラフを控えます。','複数人が残っているときのブラフは特に控えめにします。'],
+  tip:'ブラフは「相手が降りられるハンドを十分に持っている」ときだけ。',
+  drill:'「ターン」「リバー」で、ベットするかどうかの判断を練習する。'},
+ bet_other:{name:'チェックすべき場面でベット',
+  short:'この場面ではチェックが推奨です。レンジが相手より有利でないときは、ベットを減らしてチェックを多めにします。',
+  trait:'チェックが推奨される場面でも、ベットしてしまう傾向があります。',
+  why:'相手のレンジの方が強いボードでベットすると、相手の強いハンドにレイズされたりコールされたりして、不利な状況になります。',
+  fix:()=>['ボードを見て、どちらのレンジに有利かを考えます。','不利なボードではチェックを多めにして、相手のベットに対応します。'],
+  tip:'ベットはレンジが有利なときに。不利なときはチェック中心。',
+  drill:'「フロップ」で、ボードによってベットの頻度がどう変わるかを練習する。'},
+ sizing:{name:'ベットサイズの選び方',
+  short:'行動は合っていますが、推奨とは違うサイズを選んでいます。',
+  trait:'行動の選び方は合っているものの、ベットサイズがずれる傾向があります。',
+  why:'サイズによって、相手がコールできるハンドの範囲が変わります。小さすぎると強いハンドの価値を取りきれず、大きすぎると弱いハンドが全部降りてしまいます。',
+  fix:()=>['ドローが少ないボードで自分のレンジが有利なら、小さめ（33%）。','ドローが多いボードや、ターン以降は大きめ（75%）。','最強クラスのハンドを相手より多く持てる場面は、オーバーベット（125%）。'],
+  tip:'サイズは「ボードのタイプ」と「どちらのレンジが有利か」で決める。',
+  drill:'「フロップ以降」で、ベットサイズの選択を意識して練習する。'},
+ other:{name:'その他の判断ミス',
+  short:'GTOの推奨とは異なる選択です。',
+  trait:'状況に合わない判断がありました。',
+  why:'GTOの推奨から外れた選択は、相手に利用されやすくなります。',
+  fix:()=>['ヒント表示をオンにして、推奨と理由を事前に確認しながらプレイします。'],
+  tip:'迷ったら、ポジション・ハンドの強さ・必要勝率の3点を確認する。',
+  drill:'ヒント表示をオンにして練習する。'}
+};
+
+/* ================= セッション総評 ================= */
+const STYLE_M=[
+ {key:'pfPlay',label:'プリフロップの参加率',sub:'相手がレイズ済み、またはオープン判断のとき、コールかレイズで参加した割合',
+  hi:'<b>ルース気味</b>です。参加しない方が良い弱いハンドでも参加しています。弱いハンドで参加すると、フロップ以降で「そこそこ強いけど負けている」状況になりやすく、大きく失いやすくなります。',
+  lo:'<b>タイト気味</b>です。参加して利益が出るハンドまで降りています。降りすぎると、ブラインドを払うだけになり、相手にも簡単にポットを取られます。',
+  ok:'GTOとほぼ同じ範囲で参加できています。'},
+ {key:'pfRaise',label:'プリフロップのレイズ率',sub:'同じ場面で、レイズ（オープン・3ベットなど）を選んだ割合',
+  hi:'<b>レイズが多すぎ</b>ます。適していないハンドでもレイズしています。リレイズされると降りるしかなく、レイズした分を失いがちです。',
+  lo:'<b>パッシブ（受け身）気味</b>です。レイズすべき場面でコールやフォールドを選んでいます。プリフロップで主導権を取ると、フロップでベットが通りやすくなり、ポットも有利な形で大きくできます。',
+  ok:'レイズの頻度はGTOとほぼ同じです。'},
+ {key:'foldBet',label:'ベットされて降りた割合',sub:'フロップ以降で相手にベットされたとき、フォールドした割合',
+  hi:'<b>降りすぎ</b>です。相手はブラフで簡単に利益を出せてしまいます。必要勝率とMDFを意識して、続行できるハンドでは粘りましょう。',
+  lo:'<b>粘りすぎ</b>です。勝率が足りないハンドでもコールしていて、相手のバリューベットに払い続けています。',
+  ok:'ベットへの降り方はGTOとほぼ同じです。'},
+ {key:'betChk',label:'自分から打った割合',sub:'フロップ以降でチェックで回ってきたとき、ベットした割合',
+  hi:'<b>打ちすぎ</b>です。中くらいのハンドや勝ち目のないハンドでもベットしています。ベットは「バリュー」か「ブラフ」のときだけにしましょう。',
+  lo:'<b>消極的</b>です。強いハンドやドローでもチェックしています。バリューを取り損ね、相手に無料でカードを見せています。',
+  ok:'自分からベットする頻度はGTOとほぼ同じです。'}
+];
+function styleStats(list){
+  const m={};STYLE_M.forEach(x=>m[x.key]={a:0,e:0,n:0});
+  const add=(k,a,e)=>{m[k].a+=a;m[k].e+=e;m[k].n++;};
+  for(const d of list){const f=d.freqs||{},t=d.type;
+    if(d.street===0){if(d.toCall>0){add('pfPlay',t!=='fold'?1:0,(f.call||0)+(f.raise||0));add('pfRaise',t==='raise'?1:0,f.raise||0);}}
+    else if(d.toCall>0)add('foldBet',t==='fold'?1:0,f.fold||0);
+    else add('betChk',t==='raise'?1:0,f.raise||0);
+  }
+  return m;
+}
+function reviewHTML(S){
+  const list=HISTORY.slice().reverse();
+  if(!list.length)return'';
+  const acc=S.decisions?S.scoreSum/S.decisions:0,perG=S.games?S.evLoss/S.games:0;
+  const bad=list.filter(d=>d.grade&&(d.grade[1]==='miss'||d.grade[1]==='inacc'));
+  const agg={};
+  for(const d of bad){const t=mistakeTag(d);const a=agg[t]||(agg[t]={tag:t,n:0,ev:0,list:[]});a.n++;a.ev+=d.evLoss||0;a.list.push(d);}
+  const tops=Object.values(agg).sort((a,b)=>(b.ev+b.n*0.4)-(a.ev+a.n*0.4)).slice(0,4);
+  const badEv=bad.reduce((x,d)=>x+(d.evLoss||0),0),topEv=tops.reduce((x,a)=>x+a.ev,0);
+  // 全体評価
+  let lead=`今回の${S.games}ゲームで${S.decisions}回判断し、正確度は<b>${Math.round(acc)}%</b>、推定EVロスは合計<b>${S.evLoss.toFixed(1)}bb</b>（1ゲームあたり${perG.toFixed(2)}bb）でした。`;
+  lead+=acc>=90?'GTOの基本はしっかり身についています。ここから先は、境界にあるハンドの細かい割合と、ベットサイズの精度を磨く段階です。':acc>=75?'基本的な判断はできていますが、特定のパターンでミスが繰り返されています。下の「傾向」を1つずつ直していけば、さらに伸びます。':acc>=60?'基本の考え方は見え始めていますが、ミスがまだ多めです。まずは損の大きい傾向から直していきましょう。':'まずは「ポジションによる参加ハンドの違い」と「必要勝率（ポットオッズ）」の2つを固めるのが近道です。';
+  if(bad.length&&tops.length){lead+=` ミスと不正確な判断は${bad.length}回。最も目立ったのは「<b>${TAGS[tops[0].tag].name}</b>」（${tops[0].n}回）でした。`;
+    if(badEv>0.05&&tops.length>1)lead+=`ミスによるEVロスの<b>約${Math.round(topEv/badEv*100)}%</b>は、下に挙げた${tops.length}つの傾向から生まれています。ここを直すのが一番効率的です。`;}
+  else lead+=' 今回はミスや不正確な判断がありませんでした。';
+  // スタイル診断
+  const st=styleStats(list);let meters='';
+  for(const x of STYLE_M){const o=st[x.key];if(o.n<3)continue;const you=o.a/o.n,gto=o.e/o.n,diff=you-gto;
+    const tag=diff>0.1?'hi':diff<-0.1?'lo':'ok';
+    meters+=`<div class="meter"><div class="mh"><b>${x.label}</b><span class="mt ${tag}">${tag==='hi'?'多すぎ':tag==='lo'?'少なすぎ':'適正'}</span></div><small>${x.sub}（${o.n}回）</small>
+      <div class="mrow"><span>あなた</span><div class="mbar"><i style="width:${you*100}%" class="you"></i></div><b>${pctS(you)}</b></div>
+      <div class="mrow"><span>GTO目安</span><div class="mbar"><i style="width:${gto*100}%"></i></div><b>${pctS(gto)}</b></div>
+      <p>${x[tag]}</p></div>`;}
+  // 傾向カード
+  const cards=tops.map(a=>{const T=TAGS[a.tag];const ex=a.list.slice(0,5);
+    return`<div class="tend"><div class="th"><b>${T.name}</b><span>${a.n}回 ・ EVロス ${a.ev.toFixed(2)}bb</span></div>
+      <p><em>あなたの傾向</em>${T.trait}</p>
+      <p><em>なぜ損をするのか</em>${T.why}</p>
+      <div><em>改善するための考え方</em><ul>${T.fix().map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <p class="tip">合言葉：${T.tip}</p>
+      <div class="exs"><em>該当したハンド（クリックで解説を表示）</em><div>${ex.map(d=>`<button data-id="${d.id}">ゲーム${d.handNo} ・ ${d.pos} ・ ${STREET_JA[d.street]} <span class="cards" style="display:inline-flex;gap:2px">${d.hole.map(c=>cardHTML(c,'mini')).join('')}</span> ${d.label}</button>`).join('')}</div></div></div>`;}).join('');
+  // 良かった点
+  const good=[];
+  const bestRate=S.decisions?S.counts.best/S.decisions:0;
+  if(bestRate>=0.5)good.push(`全判断の<b>${pctS(bestRate)}</b>で、GTOの中心となる選択ができています。`);
+  S.byStreet.forEach((o,k)=>{if(o.n>=3&&o.sum/o.n>=85)good.push(`${STREET_JA[k]}の判断が安定しています（正確度${Math.round(o.sum/o.n)}%）。`);});
+  POS.forEach(p=>{const o=S.byPos[p];if(o&&o.n>=3&&o.sum/o.n>=88)good.push(`${p}でのプレイが正確です（正確度${Math.round(o.sum/o.n)}%）。`);});
+  for(const x of STYLE_M){const o=st[x.key];if(o.n>=5&&Math.abs(o.a/o.n-o.e/o.n)<=0.1)good.push(`${x.label}がGTOとほぼ同じです。`);}
+  if(!good.length)good.push('まだ安定している場面は見つかっていません。下の練習メニューで1つずつ固めていきましょう。');
+  // 練習メニュー
+  const menu=[];
+  tops.slice(0,2).forEach(a=>menu.push(`<b>${TAGS[a.tag].name}</b>の対策：${TAGS[a.tag].drill}`));
+  let ws=-1,wv=101;S.byStreet.forEach((o,k)=>{if(o.n>=3&&o.sum/o.n<wv){wv=o.sum/o.n;ws=k;}});
+  if(ws>=0&&wv<80)menu.push(`正確度が一番低かったのは<b>${STREET_JA[ws]}</b>（${Math.round(wv)}%）です。設定画面で「${STREET_JA[ws]}」だけを選んで集中練習しましょう。`);
+  let wp=null,wpv=101;POS.forEach(p=>{const o=S.byPos[p];if(o&&o.n>=3&&o.sum/o.n<wpv){wpv=o.sum/o.n;wp=p;}});
+  if(wp&&wpv<80)menu.push(`ポジション別では<b>${wp}</b>が苦手です（正確度${Math.round(wpv)}%）。設定画面でポジションを「${wp}」だけにして練習しましょう。`);
+  if(acc<70)menu.push('「行動前にヒントを表示」をオンにして、GTOの推奨と理由を先に見てから判断する練習も効果的です。慣れてきたらオフに戻します。');
+  menu.push('判断のあとは、解説欄の「考え方の手順」を読み、自分の考えと違ったところを1つだけ覚えて次に進みましょう。');
+  return`<section class="review"><h3>総評</h3><p class="rv-lead">${lead}</p>
+    ${meters?`<div><h4>プレイスタイル診断</h4><p class="hint2">あなたの選んだ割合と、同じ場面でのGTOの推奨割合を比べています（差が10ポイント以上で「多すぎ／少なすぎ」）。</p><div class="meters">${meters}</div></div>`:''}
+    ${cards?`<div><h4>ミスから分かるあなたの傾向と改善ポイント</h4><div class="tends">${cards}</div></div>`:''}
+    <div><h4>良かった点</h4><ul class="rv-list">${good.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    <div><h4>次のセッションの練習メニュー</h4><ol class="rv-list">${menu.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+    <div class="rv-q"><h4>毎回の判断で使える3つの質問</h4><ol class="rv-list">
+      <li><b>今はどんな状況？</b> 自分のポジション（後ろに何人いるか、相手より後に行動できるか）と、相手がここまで何をしてきたか。</li>
+      <li><b>自分のハンドはどのくらい強い？</b> 相手のレンジに対して「強い」「中くらい」「弱い」「ドロー」のどれか。</li>
+      <li><b>数字は合っている？</b> ベットされたら必要勝率と自分の勝率を比べる。自分から打つなら「弱いハンドがコールしてくれるか（バリュー）」「強いハンドが降りてくれるか（ブラフ）」を考える。</li>
+    </ol></div></section>`;
+}
+
 const GCOL={best:'var(--g-best)',good:'var(--g-good)',inacc:'var(--g-inacc)',miss:'var(--g-miss)'};
 function renderHistory(){
   const el=$('histList');
@@ -1068,6 +1594,7 @@ function showSummary(){
       <div class="bigstat"><small>ミス</small><b>${S.counts.miss}</b><em>不正確 ${S.counts.inacc}</em></div>
     </div>
     <p class="verdict-line">${verdict}</p>
+    ${reviewHTML(S)}
     <div><h3>判断の内訳</h3><div class="gbar">${bar}</div></div>
     <div class="two">
       <div><h3>場面別</h3><div class="tblwrap"><table class="tbl">${head}${stRows}</table></div></div>
@@ -1077,7 +1604,7 @@ function showSummary(){
     <p class="hint2">推定EVロスは簡易モデルによる目安です。コール/フォールドの判断はポットオッズとエクイティから、それ以外は推奨頻度からのずれとその場面で動くチップ量から見積もっています。</p>
     <div class="startrow"><button class="btn btn-go btn-lg" id="againBtn">同じ設定でもう一度</button><button class="btn btn-ghost" id="setupBtn">設定を変更</button></div>`;
   $('againBtn').onclick=newSession;$('setupBtn').onclick=showSetup;
-  $('summaryView').querySelectorAll('.worst button').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(d){renderCoach({snap:d});if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});}});
+  $('summaryView').querySelectorAll('.worst button,.exs button').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(d){renderCoach({snap:d});if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});}});
   renderStats();renderHistory();
 }
 document.addEventListener('keydown',e=>{
