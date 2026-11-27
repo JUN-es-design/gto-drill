@@ -132,7 +132,6 @@ body{background:var(--room);color:var(--ink);font-family:var(--f-body);font-size
 .btn-check{background:var(--slate);color:#0b1722}
 .btn-raise{background:transparent;border-color:var(--brass);color:var(--brass)}
 .btn-next{background:var(--brass);color:var(--brass-ink)}
-.kbd{font-family:var(--f-mono);font-size:10px;opacity:.6;margin-left:6px}
 .thinking{color:var(--muted);font-size:13px}
 .result{font-size:13.5px}
 .result b{color:var(--brass)}
@@ -971,11 +970,11 @@ function renderActions(){
   const el=$('actions');
   if(G.over){
     const lossH=G.decisions.reduce((a,d)=>a+d.evLoss,0);const accH=G.decisions.reduce((a,d)=>a+d.score,0)/G.decisions.length;
-    el.innerHTML=`<div class="result">${G.result}<br>このハンドの評価：正確度 <b>${Math.round(accH)}%</b> ／ 推定EVロス <b>${fmt(lossH)}bb</b></div><div class="btns"><button class="btn btn-next" id="nextBtn">${SES.done?'セッション結果を見る':'次のハンド'}<span class="kbd">N</span></button></div>`;
+    el.innerHTML=`<div class="result">${G.result}<br>このハンドの評価：正確度 <b>${Math.round(accH)}%</b> ／ 推定EVロス <b>${fmt(lossH)}bb</b></div><div class="btns"><button class="btn btn-next" id="nextBtn">${SES.done?'セッション結果を見る':'次のハンド'}</button></div>`;
     $('nextBtn').onclick=SES.done?showSummary:newHand;return;
   }
   if(G.paused){
-    el.innerHTML=`<div class="pausemsg">右のコーチ欄でフィードバックを確認したら、ボタンを押して次へ進んでください。</div><div class="btns"><button class="btn btn-go" id="goBtn">続ける ▶<span class="kbd">Space</span></button></div>`;
+    el.innerHTML=`<div class="pausemsg">右のコーチ欄でフィードバックを確認したら、ボタンを押して次へ進んでください。</div><div class="btns"><button class="btn btn-go" id="goBtn">続ける ▶</button></div>`;
     $('goBtn').onclick=continueGame;return;
   }
   if(G.toAct!==0){const p=P()[G.toAct];el.innerHTML=`<div class="thinking">${p?`${p.name}（${posOf(G.toAct)}）が考えています…`:'カードを配っています…'}</div>`;return;}
@@ -983,9 +982,9 @@ function renderActions(){
   let s=`<div class="situ"><span>あなた：<b>${posOf(0)}</b></span><span>ポット <b>${fmt(pot)}</b> bb</span>`;
   if(toCall>0)s+=`<span>コール額 <b>${fmt(Math.min(toCall,p.stack))}</b> bb</span><span>必要勝率 <b>${pctS(Math.min(toCall,p.stack)/(pot+Math.min(toCall,p.stack)))}</b></span>`;
   s+=`<span>残り <b>${fmt(p.stack)}</b> bb</span></div><div class="btns">`;
-  if(toCall>0)s+=`<button class="btn btn-fold" data-a="fold">フォールド<span class="kbd">F</span></button><button class="btn btn-call" data-a="call">コール<small>${fmt(Math.min(toCall,p.stack))}</small><span class="kbd">C</span></button>`;
-  else s+=`<button class="btn btn-check" data-a="check">チェック<span class="kbd">C</span></button>`;
-  opts.forEach((o,k)=>{s+=`<button class="btn btn-raise" data-a="raise" data-k="${o.key}" data-to="${o.to}">${o.label}<small>${o.key==='allin'?fmt(o.to):(G.street===0||G.currentBet>0?'to '+fmt(o.to):fmt(o.to))}</small>${k===0?'<span class="kbd">R</span>':''}</button>`;});
+  if(toCall>0)s+=`<button class="btn btn-fold" data-a="fold">フォールド</button><button class="btn btn-call" data-a="call">コール<small>${fmt(Math.min(toCall,p.stack))}</small></button>`;
+  else s+=`<button class="btn btn-check" data-a="check">チェック</button>`;
+  opts.forEach((o,k)=>{s+=`<button class="btn btn-raise" data-a="raise" data-k="${o.key}" data-to="${o.to}">${o.label}<small>${o.key==='allin'?fmt(o.to):(G.street===0||G.currentBet>0?'to '+fmt(o.to):fmt(o.to))}</small></button>`;});
   el.innerHTML=s+'</div>';
   el.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>heroAct(b.dataset.a,b.dataset.k,parseFloat(b.dataset.to||'0')));
 }
@@ -1160,7 +1159,6 @@ function bindAsk(root,ctxFn){
   root.querySelectorAll('.ask').forEach(box=>{
     const ta=box.querySelector('textarea');
     box.querySelector('.ask-form').onsubmit=e=>{e.preventDefault();const q=ta.value;ta.value='';askSend(box,ctxFn,q);};
-    ta.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();box.querySelector('.ask-form').requestSubmit();}};
     box.querySelectorAll('.ask-chips button').forEach(b=>b.onclick=()=>askSend(box,ctxFn,b.textContent));
     box.querySelector('.ask-stop').onclick=()=>{const st=CHATS.get(box.dataset.key);if(st&&st.ctl)st.ctl.abort();};
     box.querySelector('.ask-clear').onclick=()=>{CHATS.delete(box.dataset.key);askRender(box);};
@@ -1735,15 +1733,6 @@ function showSummary(){
   $('summaryView').querySelectorAll('.worst button,.exs button').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(d){renderCoach({snap:d});if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});}});
   renderStats();renderHistory();
 }
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey)return;
-  const k=e.key.toLowerCase();
-  if(G&&G.paused&&!$('playView').hidden&&(k===' '||k==='enter'||k==='n')){e.preventDefault();continueGame();return;}
-  if(G&&G.over&&SES&&!$('playView').hidden&&(k==='n'||k===' ')){e.preventDefault();SES.done?showSummary():newHand();return;}
-  if(!G||G.over||G.toAct!==0)return;
-  const btn=k==='f'?document.querySelector('[data-a="fold"]'):k==='c'?document.querySelector('[data-a="call"],[data-a="check"]'):k==='r'?document.querySelector('[data-a="raise"]'):null;
-  if(btn)btn.click();
-});
 bindSettings();
 showSetup();
 renderCoach();
