@@ -301,6 +301,28 @@ legend{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;pa
 .exs button{font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:4px 8px;cursor:pointer}
 .exs button:hover{border-color:var(--brass)}
 .rv-q{border-top:1px solid var(--line);padding-top:14px}
+.ask{display:flex;flex-direction:column;gap:10px;border:1px solid rgba(79,185,162,.4);background:rgba(79,185,162,.05);border-radius:10px;padding:12px 14px}
+.ask[hidden]{display:none!important}
+.ask-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ask-h .label{margin:0;color:var(--mint)}
+.ask-clear{font:inherit;font-size:11px;background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline;padding:0}
+.ask-log{display:flex;flex-direction:column;gap:8px}
+.ask-log:empty{display:none}
+.ask-q{align-self:flex-end;max-width:88%;background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 2px 10px;padding:7px 11px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ask-a{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.ask-a p{margin:0 0 6px}.ask-a ul{margin:0 0 6px;padding-left:18px}.ask-a b{color:var(--brass)}
+.ask-think{color:var(--muted);animation:askp 1.2s ease-in-out infinite}
+@keyframes askp{50%{opacity:.4}}
+.ask-err{font-size:12px;color:var(--g-miss)}
+.ask-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ask-chips button{font:inherit;font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+.ask-chips button:hover{border-color:var(--mint)}
+.ask-form{display:flex;gap:8px;align-items:flex-end}
+.ask-form textarea{flex:1;min-width:0;font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.ask-form textarea:focus{outline:2px solid var(--mint);outline-offset:-1px}
+.ask-btns{display:flex;flex-direction:column;gap:6px}
+.ask-btns .btn{padding:7px 14px;font-size:13px}
+.ask-note{margin:0;font-size:11px;color:var(--muted);line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -1033,13 +1055,117 @@ function renderCoach(o){
   h+=`<div class="ctx">${s.street>0?`${s.desc} ／ ${s.texLabel}`:s.spotLabel}</div>`;
   h+=mixHTML(s);
   h+=plainHTML(s,d);
+  const askKey=d?'d'+d.id:'h'+s.handNo+'-'+s.street;
+  h+=askHTML(askKey,'snap');
   h+=`<details class="pl-more"><summary>詳しいデータと理論（中級者向け）</summary><div class="pl-more-in">${metricsHTML(s)}${d&&d.evCall!=null?`<div class="sizenote" style="background:var(--panel-2);border-color:var(--line)">簡易EV：コール <b>${d.evCall>=0?'+':''}${fmt(d.evCall)}bb</b> ／ フォールド 0bb${d.evLoss>0?`　→ 推定ロス ${fmt(d.evLoss)}bb`:''}</div>`:''}<div><p class="label">理論メモ</p><ul class="notes">${s.notes.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></details>`;
   h+=gridHTML(s);
   h+=situationHTML(s);
   body.innerHTML=h;
+  bindAsk(body,()=>snapContext(s));
   selectedId=d?d.id:null;
   $('coachSub').textContent=d?(G&&G.decisions.includes(d)&&!G.over?'このハンドの判断':'履歴を表示中'):'ヒント';
   renderHistory();
+}
+/* ================= AIに質問（claude.ai版のみ） ================= */
+let SAMPLE=null;const CHATS=new Map();
+(async()=>{try{if(window.claude&&window.claude.use)SAMPLE=await window.claude.use('sample');}catch(e){SAMPLE=null;}
+  if(SAMPLE)document.querySelectorAll('.ask[hidden]').forEach(el=>el.hidden=false);})();
+const ASK_RULES=`あなたはテキサスホールデム（6人卓・100bb・キャッシュゲーム）のGTOコーチです。下の「データ」は練習アプリが出した解説と数値です。プレイヤーは初級者〜中級者を目指す人です。
+回答のルール：
+- 日本語で、やさしく具体的に答える。専門用語を使うときは短く言い換えを添える。
+- できるだけデータの数値（勝率、必要勝率、推奨頻度、ポットサイズなど）を使って説明する。
+- 長さは200〜400字程度を目安に。要点が複数あるときは「- 」の箇条書き、強調は **太字** だけを使う。見出しや表は使わない。
+- データの推奨頻度は簡易モデルによる近似です。データと違う意見を言う場合は「一般的なGTOソルバーでは〜」のように根拠を添える。
+- ポーカーの戦略と関係ない質問には、短くその旨を伝えて、この場面に関する質問を促す。`;
+const ASK_CHIPS={
+  snap:['なぜこの行動がいちばん良いの？','他の行動を選ぶとどうなる？','相手のハンドはどう読めばいい？','似た場面で使える考え方は？'],
+  sum:['いちばん優先して直すべきことは？','私の傾向を直す具体的な練習方法は？','この結果は初級者として普通？']
+};
+function askHTML(key,kind){
+  return`<section class="ask" data-key="${key}" data-kind="${kind}" ${SAMPLE?'':'hidden'}>
+    <div class="ask-h"><p class="label">${kind==='sum'?'総評についてAIに質問する':'この解説についてAIに質問する'}</p><button class="ask-clear" type="button" hidden>会話をリセット</button></div>
+    <div class="ask-log" aria-live="polite"></div>
+    <div class="ask-chips">${ASK_CHIPS[kind].map(q=>`<button type="button">${q}</button>`).join('')}</div>
+    <form class="ask-form"><textarea rows="2" maxlength="600" placeholder="例：なぜここでコールしてはいけないの？"></textarea><div class="ask-btns"><button class="btn btn-go ask-send" type="submit">質問</button><button class="btn btn-ghost ask-stop" type="button" hidden>停止</button></div></form>
+    <p class="ask-note">回答はClaudeが生成します（あなたのClaudeの利用枠を使います）。この場面のデータだけを送り、個人情報は送りません。</p>
+  </section>`;
+}
+function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function mdLite(t){
+  const lines=escH(t).split('\n');let h='',inList=false;
+  for(let ln of lines){
+    ln=ln.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,6}\s*/,'');
+    const m=ln.match(/^\s*(?:[-*・]|\d+[.)])\s+(.*)$/);
+    if(m){if(!inList){h+='<ul>';inList=true;}h+=`<li>${m[1]}</li>`;continue;}
+    if(inList){h+='</ul>';inList=false;}
+    if(ln.trim())h+=`<p>${ln}</p>`;
+  }
+  return h+(inList?'</ul>':'');
+}
+function plainText(html){const el=document.createElement('div');el.innerHTML=html;el.querySelectorAll('p,li,div,dd,summary,h3,h4,tr').forEach(n=>n.append('\n'));el.querySelectorAll('dt,td,th').forEach(n=>n.append(' '));el.querySelectorAll('li').forEach(n=>n.prepend('・'));return(el.textContent||'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();}
+function snapContext(s){
+  const d=s.grade?s:null;const L=[];
+  L.push(`ハンド#${s.handNo} / あなたのポジション：${s.pos} / ストリート：${['プリフロップ','フロップ','ターン','リバー'][s.street]}`);
+  L.push(`あなたの手札：${cardTxt(s.hole)}`+(s.board.length?` / ボード：${cardTxt(s.board)}`:''));
+  L.push(s.street>0?`ハンドの状態：${s.desc} / ボードの質感：${s.texLabel}`:`状況：${s.spotLabel||''}`);
+  if(s.pot!=null)L.push(`ポット：${fmt(s.pot)}bb / コールに必要な額：${fmt(s.toCall||0)}bb`);
+  L.push('GTO推奨頻度：'+Object.entries(s.freqs).filter(([k,v])=>v>0.001).map(([k,v])=>`${actJa(k,s)} ${pctS(v)}`).join('、')+(s.raiseTo&&s.freqs.raise>0.05?`（レイズ/ベットの推奨サイズ ${fmt(s.raiseTo)}bb）`:''));
+  if(d)L.push(`プレイヤーの選択：${d.label} → 評価「${d.grade[0]}」 ${d.score}点 / 推定EVロス ${d.evLoss.toFixed(2)}bb`);
+  else L.push('プレイヤーはまだ行動していません（ヒント表示中）。');
+  if(s.log&&s.log.length)L.push('ここまでのアクション：'+s.log.slice(-14).map(l=>l.t).join(' / '));
+  L.push('\n【アプリの解説】\n'+plainText(plainHTML(s,d)));
+  L.push('\n【詳しいデータ】\n'+plainText(metricsHTML(s))+'\n'+s.notes.map(t=>'・'+plainText(t)).join('\n'));
+  return L.join('\n').slice(0,12000);
+}
+function sumContext(){
+  const v=$('summaryView');const r=v&&v.querySelector('.review');
+  const head=v?plainText(v.querySelector('.big')?.outerHTML||''):'';
+  return(`【セッション結果】\n${head}\n\n【総評】\n${r?plainText(r.outerHTML):''}`).slice(0,14000);
+}
+function askRender(box){
+  const key=box.dataset.key;const st=CHATS.get(key)||{turns:[]};
+  const log=box.querySelector('.ask-log');
+  log.innerHTML=st.turns.map(t=>t.role==='user'?`<div class="ask-q">${escH(t.content)}</div>`:`<div class="ask-a">${mdLite(t.content)}</div>`).join('')
+    +(st.busy?`<div class="ask-a ask-live">${st.partial?mdLite(st.partial):'<span class="ask-think">考えています…</span>'}</div>`:'')
+    +(st.err?`<div class="ask-err">${escH(st.err)}</div>`:'');
+  box.querySelector('.ask-send').disabled=!!st.busy;
+  box.querySelector('.ask-stop').hidden=!st.busy;
+  box.querySelector('.ask-clear').hidden=!st.turns.length||!!st.busy;
+  box.querySelector('.ask-chips').hidden=!!st.busy||st.turns.length>=2;
+}
+function askRefresh(key){document.querySelectorAll('.ask').forEach(b=>{if(b.dataset.key===key)askRender(b);});}
+const ASK_ERR={rate_limited:'質問が多すぎるか、Claudeの利用上限に達しました。少し時間をおいてから試してください。',session_expired:'claude.aiに再ログインしてから試してください。',refused:'この質問には回答できませんでした。聞き方を変えてみてください。',empty_completion:'回答が空でした。質問を短くして試してください。',prompt_too_large:'会話が長くなりすぎました。「会話をリセット」してから質問してください。'};
+async function askSend(box,ctxFn,q){
+  q=(q||'').trim();if(!q||!SAMPLE)return;
+  const key=box.dataset.key;const st=CHATS.get(key)||{turns:[]};CHATS.set(key,st);
+  if(st.busy)return;
+  st.turns.push({role:'user',content:q});st.busy=true;st.partial='';st.err='';st.ctl=new AbortController();
+  askRender(box);
+  const recent=st.turns.slice(-8);
+  const input=[{role:'user',content:ASK_RULES+'\n\n=== データ ===\n'+ctxFn()+'\n=== データここまで ===\n\n以下がプレイヤーの質問です。'},...recent];
+  try{
+    const{text,truncated}=await SAMPLE(input,{signal:st.ctl.signal,cache:false,onText:({text})=>{st.partial=text;askRefresh(key);}});
+    st.turns.push({role:'assistant',content:text+(truncated?'\n（回答が長すぎたため途中で切れています）':'')});
+  }catch(e){
+    const code=e&&e.code;
+    if(e&&e.text)st.turns.push({role:'assistant',content:e.text+(code==='cancelled'?'\n（停止しました）':'\n（途中で中断されました）')});
+    else st.turns.pop();
+    if(code==='not_granted'||code==='sampling_disabled'||code==='not_declared'||code==='capability_disabled'||code==='capability_removed'){
+      SAMPLE=null;st.busy=false;document.querySelectorAll('.ask').forEach(b=>b.hidden=true);return;
+    }
+    if(code!=='cancelled')st.err=ASK_ERR[code]||'回答を取得できませんでした。もう一度「質問」を押してください。';
+  }finally{st.busy=false;st.partial='';st.ctl=null;askRefresh(key);}
+}
+function bindAsk(root,ctxFn){
+  root.querySelectorAll('.ask').forEach(box=>{
+    const ta=box.querySelector('textarea');
+    box.querySelector('.ask-form').onsubmit=e=>{e.preventDefault();const q=ta.value;ta.value='';askSend(box,ctxFn,q);};
+    ta.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();box.querySelector('.ask-form').requestSubmit();}};
+    box.querySelectorAll('.ask-chips button').forEach(b=>b.onclick=()=>askSend(box,ctxFn,b.textContent));
+    box.querySelector('.ask-stop').onclick=()=>{const st=CHATS.get(box.dataset.key);if(st&&st.ctl)st.ctl.abort();};
+    box.querySelector('.ask-clear').onclick=()=>{CHATS.delete(box.dataset.key);askRender(box);};
+    askRender(box);
+  });
 }
 /* ================= やさしい解説（初級〜中級向け） ================= */
 const ACT_JA={fold:'フォールド',check:'チェック',call:'コール',raise:'レイズ'};
@@ -1568,7 +1694,7 @@ function startFromSetup(){
 }
 function newSession(){
   clearTimeout(timer);
-  SES={target:settings.games,games:0,dealt:0,skipped:0,decisions:0,scoreSum:0,evLoss:0,counts:{best:0,good:0,inacc:0,miss:0},byStreet:[0,1,2,3].map(()=>({n:0,sum:0,ev:0})),byPos:{},done:false,
+  SES={startedAt:Date.now(),target:settings.games,games:0,dealt:0,skipped:0,decisions:0,scoreSum:0,evLoss:0,counts:{best:0,good:0,inacc:0,miss:0},byStreet:[0,1,2,3].map(()=>({n:0,sum:0,ev:0})),byPos:{},done:false,
     streets:settings.streets.slice(),positions:settings.positions.slice()};
   HISTORY=[];histSeq=0;selectedId=null;saveHistory();
   G=null;showView('playView');renderHistory();newHand();
@@ -1595,6 +1721,7 @@ function showSummary(){
     </div>
     <p class="verdict-line">${verdict}</p>
     ${reviewHTML(S)}
+    ${askHTML('sum'+S.startedAt,'sum')}
     <div><h3>判断の内訳</h3><div class="gbar">${bar}</div></div>
     <div class="two">
       <div><h3>場面別</h3><div class="tblwrap"><table class="tbl">${head}${stRows}</table></div></div>
@@ -1604,6 +1731,7 @@ function showSummary(){
     <p class="hint2">推定EVロスは簡易モデルによる目安です。コール/フォールドの判断はポットオッズとエクイティから、それ以外は推奨頻度からのずれとその場面で動くチップ量から見積もっています。</p>
     <div class="startrow"><button class="btn btn-go btn-lg" id="againBtn">同じ設定でもう一度</button><button class="btn btn-ghost" id="setupBtn">設定を変更</button></div>`;
   $('againBtn').onclick=newSession;$('setupBtn').onclick=showSetup;
+  bindAsk($('summaryView'),sumContext);
   $('summaryView').querySelectorAll('.worst button,.exs button').forEach(b=>b.onclick=()=>{const d=HISTORY.find(x=>x.id===+b.dataset.id);if(d){renderCoach({snap:d});if(window.innerWidth<980)$('coach').scrollIntoView({behavior:'smooth',block:'start'});}});
   renderStats();renderHistory();
 }
